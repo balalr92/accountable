@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable - Final - Pipeline</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="final.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="topbar panel" id="topbar"></nav>
+
+  <div class="title-row" style="align-items:center">
+    <div><h1>Pipeline</h1><div class="sub">Drag a card to change its stage or its place in a column</div></div>
+    <div class="figs" id="figs"></div>
+  </div>
+
+  <section class="board" id="board"></section>
+</div>
+
+<script src="shared.js"></script>
+<script>
+  fill("topbar", `<div class="brand"><span class="mark"></span>Accountable</div>
+    <div class="tabs">${NAV.map(([k, l]) => `<a class="${k === "pipeline" ? "active" : ""}">${icon(k, 16)}${l}</a>`).join("")}</div>
+    <div class="right"><div class="search">${icon("search", 16)}Search deals</div>
+    <button class="btn btn-primary">${icon("plus", 16)}New deal</button></div>`);
+
+  const t = openTotals();
+  fill("figs", `
+    <div class="fig"><span class="label">Open pipeline</span><span class="num">${money(t.value)}</span></div>
+    <div class="fig"><span class="label">Expected revenue</span><span class="num">${money(t.expected)}</span></div>
+    <div class="fig"><span class="label">Open deals</span><span class="num">${t.count}</span></div>`);
+
+  // Ring: the column's expected revenue as a share of its value (spec 4.8).
+  const ring = (share, color) => {
+    const r = 16, c = 2 * Math.PI * r;
+    return `<svg class="ring" width="40" height="40" viewBox="0 0 40 40" aria-label="${Math.round(share * 100)}% expected">
+      <circle cx="20" cy="20" r="${r}" fill="none" stroke="#E3EAEC" stroke-width="5"/>
+      <circle cx="20" cy="20" r="${r}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round"
+        stroke-dasharray="${c * share} ${c}" transform="rotate(-90 20 20)"/></svg>`;
+  };
+  const initials = (org) => org.split(" ").map((w) => w[0]).slice(0, 2).join("");
+  const tint = { new: "#D3ECF4", qualified: "#FFEFC9", proposal: "#FDE3DA", negotiation: "#CFDDE2" };
+
+  const card = (d, extra = "") => `<div class="deal ${d.late ? "late" : ""} ${extra}">
+    <div class="av" style="background:${tint[d.stage]}">${initials(d.org)}</div>
+    <div><div class="n">${d.name}</div><div class="o">${d.org}</div>
+      <div class="row"><span class="v">${money(d.value)}</span>
+      <span>${d.late ? '<span class="late-tag">Late</span> ' : ""}<span class="dt">${shortDate(d.close).slice(0, 6)}</span></span></div></div>
+  </div>`;
+
+  const openCols = STAGES.filter((s) => s.open).map((s) => {
+    const sum = stageSummary(s.key);
+    let cards = sum.deals.map((d) => card(d, d.name === "Fleet tracking rollout" ? "lifted" : "")).join("");
+    if (s.key === "negotiation") {
+      const parts = sum.deals.map((d) => card(d));
+      parts.splice(1, 0, '<div class="placeholder"></div>');
+      cards = parts.join("");
+    }
+    return `<div class="col">
+      <div class="col-head"><span class="dot" style="background:${s.color}"></span><span class="name">${s.name}</span><span class="c">${sum.count}</span></div>
+      <div class="col-figs">${ring(sum.expected / sum.value, s.color)}
+        <div><span class="num">${money(sum.value, true)}</span><span class="s">Expected ${money(sum.expected, true)}</span></div></div>
+      <div class="add">${icon("plus", 14)}Add deal</div>
+      ${cards}
+    </div>`;
+  }).join("");
+
+  const closedCols = STAGES.filter((s) => !s.open).map((s) => {
+    const sum = stageSummary(s.key);
+    return `<div class="col">
+      <div class="col-head"><span class="dot" style="background:${s.color}"></span><span class="name">${s.name}</span><span class="c">${sum.count}</span></div>
+      <div class="col-figs"><div><span class="num">${money(sum.value, true)}</span><span class="s">${s.key === "won" ? "Won" : "Lost"} in total</span></div></div>
+      <div class="add">${icon("plus", 14)}Add</div>
+      <div class="list">${sum.deals.map((d) => `<div class="mini"><span>${d.name}</span><span class="num">${money(d.value, true)}</span></div>`).join("")}</div>
+      <div class="view-all">View all ${sum.count} in Deals</div>
+    </div>`;
+  }).join("");
+
+  fill("board", openCols + `<div class="closed">${closedCols}</div>`);
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable - Mockup A, Clarity - Dashboard</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="a-clarity.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar panel" id="nav"></aside>
+  <main class="main">
+    <header class="top">
+      <div>
+        <div class="greeting">Good afternoon.</div>
+        <div class="sub">Saturday, 21 Nov 2026</div>
+      </div>
+      <div class="actions">
+        <div class="search">${icon}</div>
+        <button class="btn btn-primary" id="newdeal"></button>
+      </div>
+    </header>
+
+    <section class="kpis" id="kpis"></section>
+
+    <section class="grid">
+      <div class="panel card revenue">
+        <div class="card-head">
+          <div><h2>Revenue won</h2><div class="sub">Last 12 months</div></div>
+          <div class="legend"><span class="dot" style="background:var(--sea-green)"></span>Revenue won</div>
+        </div>
+        <div id="line"></div>
+      </div>
+
+      <div class="panel card funnel-card">
+        <div class="card-head"><div><h2>Pipeline funnel</h2><div class="sub">Value reaching each stage</div></div></div>
+        <div id="funnel"></div>
+      </div>
+
+      <div class="panel card bars">
+        <div class="card-head">
+          <div><h2>Deals won and lost</h2><div class="sub">By month</div></div>
+          <div class="legend">
+            <span class="dot" style="background:var(--sea-green)"></span>Won
+            <span class="dot" style="background:var(--sea-mist);margin-left:12px"></span>Lost
+          </div>
+        </div>
+        <div id="bars"></div>
+      </div>
+
+      <div class="panel card follow">
+        <div class="card-head"><div><h2>Follow-ups</h2><div class="sub">Next 14 days</div></div></div>
+        <div id="follow"></div>
+      </div>
+
+      <div class="panel card recent">
+        <div class="card-head"><div><h2>Recent activity</h2></div></div>
+        <div id="recent"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="shared.js"></script>
+<script>
+  fill("nav", `<div class="brand"><span class="mark"></span>Accountable</div>` +
+    NAV.map(([k, l]) => `<a class="${k === "dashboard" ? "active" : ""}">${icon(k)}${l}</a>`).join(""));
+  document.querySelector(".search").innerHTML = icon("search", 16) + "Search everything";
+  fill("newdeal", icon("plus", 16) + "New deal");
+
+  const change = Math.round((KPIS.wonMonth / KPIS.wonLastMonth - 1) * 100);
+  const kpis = [
+    ["Open pipeline", money(KPIS.openValue, true), `${KPIS.openCount} open deals`],
+    ["Expected revenue", money(KPIS.expected, true), "Value x probability"],
+    ["Won in November", money(KPIS.wonMonth, true), `<span class="up">${icon("up", 14)} ${change}%</span> vs October`],
+    ["Deals won", KPIS.dealsWonMonth, "This month"],
+    ["Win rate", KPIS.winRate + "%", "Last 90 days"],
+  ];
+  fill("kpis", kpis.map(([l, v, s]) =>
+    `<div class="panel kpi"><div class="label">${l}</div><div class="kpi-v num">${v}</div><div class="kpi-s">${s}</div></div>`).join(""));
+
+  fill("line", lineChart({ values: REVENUE_WON, labels: MONTHS, w: 720, h: 260 }));
+  fill("bars", groupedBars({ a: DEALS_WON, b: DEALS_LOST, labels: MONTHS, w: 720, h: 200 }));
+
+  const f = funnel(), widest = f[0].value;
+  fill("funnel", f.map((s, i) => {
+    const drop = i ? Math.round((s.value / f[i - 1].value) * 100) + "% of " + f[i - 1].name : "";
+    return `<div class="frow">
+      <div class="fname">${s.name}<span>${drop}</span></div>
+      <div class="ftrack"><div class="fbar" style="width:${(s.value / widest) * 100}%;background:${s.color}"></div></div>
+      <div class="fval num">${money(s.value, true)}</div></div>`;
+  }).join(""));
+
+  const group = (title, items, cls) => `<div class="fgroup">
+    <div class="fg-title ${cls}">${title} <span class="num">${items.length}</span></div>
+    ${items.slice(0, 3).map(([d, r, t, when]) => `<div class="fu">
+      <span class="check"></span>
+      <div class="fu-body"><div>${d}</div><div class="fu-meta">${icon(t, 13)}${r}</div></div>
+      <div class="fu-when ${cls}">${when}</div></div>`).join("")}
+    ${items.length > 3 ? `<div class="more">${items.length - 3} more</div>` : ""}</div>`;
+  fill("follow", group("Overdue", FOLLOW_UPS.overdue, "over") + group("Due today", FOLLOW_UPS.today, "today") +
+    group("Upcoming", FOLLOW_UPS.upcoming, ""));
+
+  fill("recent", RECENT.map(([t, d, r, when]) => `<div class="act">
+    <span class="act-icon ${t}">${icon(t, 15)}</span>
+    <div class="act-body"><div>${d}</div><div class="fu-meta">${r}</div></div>
+    <div class="act-when">${when}</div></div>`).join(""));
+</script>
+</body>
+</html>

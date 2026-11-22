@@ -206,11 +206,11 @@ A client can't create `stage_change` activities. Only the server writes them (R-
 
 | Key                | Contents                                                                                       |
 |--------------------|------------------------------------------------------------------------------------------------|
-| `kpis`             | open pipeline value and count, expected revenue, revenue won this month and the change from last month, deals won this month, win rate over the last 90 days (won / (won + lost)) |
+| `kpis`             | open pipeline value and count, expected revenue, revenue won over the last 12 months, revenue won this month and the change from last month, deals won this month, win rate over the last 90 days (won / (won + lost)) |
 | `monthly`          | the last 12 months with `revenue_won`, `deals_won` and `deals_lost`, months with nothing included as zeros |
 | `funnel`           | for each stage from New to Won, the value of deals at that stage or a later one, leaving out Lost |
 | `stages`           | for each open stage, count, value and expected revenue                                        |
-| `recent_activity`  | the 10 newest activities of any type, with the name and link of the contact or deal          |
+| `recent_activity`  | the 9 newest activities of any type, with the name and link of the contact or deal          |
 | `follow_ups`       | `overdue`, `due_today` and `upcoming` lists (R-14), with the date, description and linked record |
 
 A won deal counts in the month of its close date.
@@ -269,6 +269,9 @@ These come from the brand skill and are CSS custom properties in `frontend/src/s
 - **Panels**: white, `--radius-panel`, `--shadow-panel` and no border. Never a coloured edge on one side, and never a rule across the top of the page.
 - **Buttons**: primary is Sea Green with Midnight text, secondary is white with Midnight text, and danger is Raspberry with white text. All are 36px high.
 - **Gradients**: none, except a soft Sea Green fill under the revenue line on the dashboard.
+- **The one dark panel**: the dashboard's revenue panel (4.9) is Midnight with Sea Mist text (`#8FB0BA` for secondary text) and white figures. Its inner tiles are `rgba(255,255,255,.06)`, and its chart grid lines are `rgba(205,216,219,.12)`. It's the only dark surface in the app. Everything else stays light mode.
+
+The approved look is `docs/mockups/final-dashboard.html` and `docs/mockups/final-pipeline.html`, with screenshots `final-dashboard.png` and `final-pipeline.png` beside them. They're the visual reference for the build. The other mockups in that folder (A, B and C) are the options they were chosen from.
 
 ### 4.2 Stage colors
 
@@ -288,20 +291,20 @@ Raspberry is kept for alerts: late deals, overdue follow-ups, the delete button 
 ### 4.3 Layout
 
 ```
-+--------------+---------------------------------------------------------+
-|  Accountable |  Page title                         [Search]  [+ New]   |
-|              |                                                         |
-|  Dashboard   |  +---------------------------------------------------+  |
-|  Pipeline    |  |                                                   |  |
-|  Deals       |  |              page content in panels               |  |
-|  Contacts    |  |                                                   |  |
-|  Organizations|  +---------------------------------------------------+  |
-|              |                                                         |
-+--------------+---------------------------------------------------------+
++--------------------------------------------------------------------------+
+| (o) Accountable  [Dashboard] Pipeline  Deals  Contacts  Organizations    |
+|                                               [Search........] [+ New]   |
++--------------------------------------------------------------------------+
+
+  Page title
+  +--------------------------------------------------------------------+
+  |                       page content in panels                       |
+  +--------------------------------------------------------------------+
 ```
 
-- A white sidebar, 232px wide, sits on the left with the wordmark "Accountable" in Instrument Sans 600 and the five sections with simple line icons (lucide-react). The current section gets a pale Sea Green pill behind it with `--sea-green-ink` text.
-- Content goes up to 1440px wide with 32px padding, designed for screens 1280px and wider. Below 1024px the sidebar shrinks to icons only.
+- A white top bar, a rounded panel 16px from the top of the window, holds everything. On the left is the brand mark (a small circle in Sea Green, Marigold and Coral) with the wordmark "Accountable" in Instrument Sans 700. Next come the five sections as tabs with lucide-react line icons. On the right are the search box (on a `--page` background) and the "New deal" button. The current tab is a Midnight pill with white text.
+- The top bar is the same on every screen. There's no sidebar.
+- Content goes up to 1440px wide with 32px padding, designed for screens 1280px and wider. Below 1180px the tab labels hide and only their icons show, with the names as tooltips.
 - **R-23** Each record has its own URL (`/contacts/42`), and so does each list's search, sort, page and filter (`/deals?q=acme&sort=value&order=desc&page=2`). Refreshing or going back keeps where you were.
 
 ### 4.4 Tables (Organizations, Contacts, Deals)
@@ -390,27 +393,31 @@ The counts come from `delete-impact` (R-13). The delete button is Raspberry and 
 
 ### 4.8 Pipeline
 
+Reference: `docs/mockups/final-pipeline.png`.
+
 ```
-Pipeline                  Open pipeline $1.24M  .  Expected $412k  .  25 deals
-+-----------+ +-----------+ +-----------+ +-----------+ +---------+ +---------+
-| NEW     6 | | QUALIF. 7 | | PROPOSAL 5| | NEGOT.  4 | | WON  22 | | LOST 13 |
-| $210k     | | $318k     | | $402k     | | $310k     | | $1.1M   | | $480k   |
-| exp $21k  | | exp $64k  | | exp $161k | | exp $186k | |         | |         |
-| [+ Add]   | | [+ Add]   | | [+ Add]   | | [+ Add]   | | [+ Add] | | [+ Add] |
-| +-------+ | | +-------+ | |           | |           | |         | |         |
-| |Fleet  | | | |ERP    | | |   ...     | |   ...     | |  ...    | |  ...    |
-| |Northw.| | | |Harbor | | |           | |           | |         | |         |
-| |$48,000| | | |$92.5k | | |           | |           | |         | |         |
-| |12 Dec | | | |!Late  | | |           | |           | |         | |         |
-| +-------+ | | +-------+ | |           | |           | |         | |         |
-+-----------+ +-----------+ +-----------+ +-----------+ +---------+ +---------+
+Pipeline          [OPEN PIPELINE $1,240,000] [EXPECTED $431,400] [OPEN DEALS 22]
++--------------+ +--------------+ +--------------+ +--------------+ +----------+
+| o New      6 | | o Qualified 7| | o Proposal  5| | o Negotiat. 4| | o Won  22|
+| (ring) $210k | | (ring) $318k | | (ring) $402k | | (ring) $310k | | $1.1M    |
+|  Expected $21k| |  Exp. $63.6k| |  Exp. $161k  | |  Exp. $186k  | | [+ Add]  |
+| [+ Add deal] | | [+ Add deal] | | [+ Add deal] | | [+ Add deal] | | Cloud .. |
+| +----------+ | | +----------+ | | +----------+ | | +----------+ | | Invent.. |
+| |SH Booking| | | |AC Treasur| | | |KM Suppli.| | | |HH ERP rol| | | View all |
+| |  Seabrook| | | |  Alder   | | | |  Keystone| | | |  Harbor  | | +----------+
+| |  $77,000 | | | |  $71,000 | | | | $100,000 | | | | $92,500  | | | o Lost 13|
+| |   20 Mar | | | |   02 Feb | | | |   08 Jan | | | |Late 03Nov| | | $480k    |
+| +----------+ | | +----------+ | | +----------+ | | +----------+ | | ...      |
++--------------+ +--------------+ +--------------+ +--------------+ +----------+
 ```
 
 - Uses dnd-kit, with one sortable list per column and cards that can move between lists. Mouse, touch and keyboard (space to pick up, arrows to move, space to drop) all work, and screen readers hear "Moved Fleet tracking to Negotiation, position 2 of 5".
-- The six columns, each 264px wide, fill the width and the board scrolls sideways if they don't fit. Each column scrolls on its own, and its header stays put.
-- The column header has the stage name with a dot in its color (4.2), a count, a total value, and expected revenue for open stages.
-- The board header shows open pipeline value, expected revenue and the number of open deals.
-- A card shows the deal name (two lines at most), the organization, the value in JetBrains Mono, and the close date. A late card has a Raspberry "Late" tag and Raspberry date, with no coloured edge. The card lifts with `--shadow-lift` while dragged, and the drop spot shows as a dashed placeholder.
+- **Board layout**: the four open stages are equal columns, at least 240px each, and the board scrolls sideways only if they don't fit. Won and Lost are stacked in one narrower column (210px) on the right. Each column is a white panel. It grows with its cards up to the bottom of the window, then scrolls on its own, and its header stays put.
+- **Board header**: the page title, then three small white stat chips for open pipeline value, expected revenue and the number of open deals, then search and "New deal" on the right.
+- **Open column header**: a dot in the stage colour (4.2), the stage name in 15/700, and a count in a grey pill. Below them is a ring chart, 40px across, that shows the column's expected revenue as a share of its value, in the stage colour on a `--line` track. Beside the ring are the column's total value and "Expected $21k".
+- **Open stage card**: sits on `--page` inside the white column, with a 32px rounded square holding the organization's initials on a pale tint of the stage colour (`#D3ECF4` New, `#FFEFC9` Qualified, `#FDE3DA` Proposal, `#CFDDE2` Negotiation). Next to it are the deal name (two lines at most), the organization, and a row with the value in JetBrains Mono and the close date. A late card has a Raspberry "Late" tag and Raspberry date, with no coloured edge. A deal with no organization shows "-" in the square and "No organization".
+- **Won and Lost panels**: each has a dot, name, count, total value ("Won in total") and a small "+ Add" button. Under that, the cards are compact rows (name and short value) of the 50 latest deals (R-21), and the panel scrolls within half the window's height. A "View all 22 in Deals" link sits at the bottom. Both panels take drops. A card dropped on one goes to the top of its list.
+- While dragged, a card lifts with `--shadow-lift`, and the drop spot shows as a dashed Sea Green placeholder. A compact Won or Lost row turns into a full card while it's being dragged.
 - **R-25** On drop, the card, the column totals and the board totals update straight away. The server call (3.4) then confirms them. If the call fails, the card goes back to where it was and a toast says "Couldn't move the deal. Try again."
 - Dropping a Won or Lost card into an open column opens a small prompt beside the card: "Reopen Fleet tracking? New close date [21 Dec 2026]" with Cancel and Reopen (R-28). Nothing is saved, and the totals don't change, until the user picks Reopen.
 - Clicking a card (without dragging) opens the deal's page.
@@ -418,38 +425,44 @@ Pipeline                  Open pipeline $1.24M  .  Expected $412k  .  25 deals
 
 ### 4.9 Dashboard
 
+Reference: `docs/mockups/final-dashboard.png`.
+
 ```
-Good afternoon.                                                   21 Nov 2026
-+-------------+ +-------------+ +-------------+ +-------------+ +-------------+
-| OPEN PIPE.  | | EXPECTED    | | WON IN NOV  | | DEALS WON   | | WIN RATE    |
-| $1.24M      | | $412k       | | $186k       | | 4           | | 63%         |
-| 25 deals    | | value x prob| | +18% vs Oct | | this month  | | last 90 days|
-+-------------+ +-------------+ +-------------+ +-------------+ +-------------+
-+---------------------------------------------+ +---------------------------+
-| Revenue won, last 12 months       (line)    | | Pipeline funnel           |
-|                                             | | New        ============== |
-|          /\      __/                        | | Qualified  ==========     |
-|   ___/\_/  \____/                           | | Proposal   =======        |
-|                                             | | Negotiation ====          |
-+---------------------------------------------+ | Won        ==             |
-+---------------------------------------------+ +---------------------------+
-| Deals won and lost by month       (bars)    | +---------------------------+
-|   || |  ||  |||  ...                        | | Follow-ups                |
-+---------------------------------------------+ | Overdue (5)               |
-+---------------------------------------------+ |  [ ] Send revised quote   |
-| Recent activity                             | |      Harbor Health . 2d   |
-|  Moved ERP rollout from Proposal to Neg.    | | Due today (2)             |
-|  Call with Dana Whitfield . 2h ago          | | Upcoming (6)              |
-+---------------------------------------------+ +---------------------------+
+Good afternoon.
+Dashboard                                               Saturday, 21 Nov 2026
++==========================================================================+
+|| Revenue won  Last 12 months                 +------------+ +------------+||
+|| $1,196,000  [^ $186k in Nov, 77% vs Oct]    |OPEN PIPE.  | |EXPECTED    |||
+||                                       $186k |$1.24M      | |$431.4k     |||
+||                                  ___/*      |22 open deals| |value x prob|||
+||        /\    __/\___/\    __/\__/           +------------+ +------------+||
+||   ___/\/  \__/                              |DEALS WON   | |WIN RATE    |||
+||  Dec  Jan  ...                         Nov  |4 this month| |63% [====  ]|||
+||           (dark Midnight panel)             +------------+ +------------+||
++==========================================================================+
++-------------------------+ +---------------------+ +----------------------+
+| Pipeline funnel         | | Won and lost        | | Follow-ups           |
+| \==============/ New    | |  || |  ||  |||  ... | | [Overdue 5][Today 2] |
+|  \============/ Qualif. | |  D J F M A M J J .. | | [Upcoming 6]         |
+|   \==========/ Proposal | |                     | | ( ) Send revised quote|
+|    \========/ Negotiat. | |                     | |     ERP rollout  3 d |
+|     [======] Won        | |                     | | ( ) Chase signed SOW |
++-------------------------+ +---------------------+ +----------------------+
++--------------------------------------------------------------------------+
+| Recent activity                                                          |
+| (>) Moved Policy admin...     (o) Walked Dana through...  (>) Moved Cloud |
+| (o) Sent the revised...       (o) Procurement needs...    (o) Intro call.. |
++--------------------------------------------------------------------------+
 ```
 
-- The greeting is in Instrument Serif at 28px, changes with the time of day, and has no exclamation mark.
-- **KPI row**: five stat tiles. "Won in Nov" compares with last month, in `--sea-green-ink` when up and Raspberry when down, with an arrow so the colour isn't the only sign.
-- **Revenue won**: a Recharts area/line chart in Sea Green with a soft fill under it, months on the x axis and short dollar labels on the y axis. Hovering shows the month, revenue and deals won.
-- **Deals won and lost by month**: grouped bars, Sea Green for won and Sea Mist for lost, with a legend.
-- **Pipeline funnel**: horizontal bars in stage colors, widest at New, each labelled with its stage, value and count, and the drop from the stage above as a percentage. Clicking a stage opens the Deals list filtered to it.
-- **Follow-ups**: grouped as Overdue (Raspberry heading), Due today and Upcoming, each with a checkbox, the description, the linked record and the date (overdue items say "3 days overdue"). Ticking an item fades it out (R-15). When there are none, it says "No follow-ups due in the next 14 days."
-- **Recent activity**: the 10 newest entries with type icon, description, linked record and relative time ("2h ago", "Yesterday").
+- **Heading**: the greeting in Instrument Serif at 22px in `--ink-2`, changing with the time of day and with no exclamation mark. Under it is the page title "Dashboard", and today's date sits on the right.
+- **Revenue panel**: the dark panel from 4.1, full width with an 18px radius. The left part (about 60%) has "Revenue won", "Last 12 months", the 12-month total in 40px JetBrains Mono, and a badge such as "$186k in Nov, 77% vs Oct" with an arrow. The badge is Sea Green on a translucent Sea Green fill when revenue is up, and Raspberry when it's down. Below that is a Recharts area/line chart in Sea Green with a soft fill, months on the x axis, short dollar labels on the y axis, and the latest value labelled at the last point. Hovering shows the month, revenue and deals won.
+- **Headline tiles**: four tiles in a 2 x 2 grid inside the right part of the dark panel. They are open pipeline (with the number of open deals), expected revenue ("Value x probability"), deals won this month, and win rate over 90 days, which has a thin Sea Green progress bar.
+- **Middle row**: three white panels side by side.
+  - **Pipeline funnel**: an SVG funnel of stacked trapezoids, one per stage from New to Won, in the stage colours (4.2). Each one's top edge is as wide as its stage's value compared with New, and its bottom edge as wide as the next stage's, so the shape narrows smoothly. Won, the last, is a rectangle. To the right of each piece are the stage name (13/600) and its value, plus the share kept from the stage above ("$1.81M . 85%"). Hovering a piece shows the value and the number of deals, and clicking it opens the Deals list filtered to that stage. The figures come from `funnel` in 3.5.
+  - **Won and lost**: grouped bars for the last 12 months, Sea Green for won and Sea Mist for lost, with one-letter month labels and a legend.
+  - **Follow-ups**: a small tab switch at the top right shows Overdue, Today and Upcoming with their counts. It opens on Overdue when there are any, then Today, then Upcoming. Each item has a round checkbox, the description, the linked record with its icon, and the time on the right: Raspberry "3 days" under Overdue, Marigold-ink "Today", or the date. Ticking an item fades it out (R-15). An empty tab says "Nothing overdue", "Nothing due today" or "No follow-ups due in the next 14 days".
+- **Recent activity**: a full-width white panel with the 9 newest entries in three columns. Each has a round icon (Midnight with a white arrow for stage changes, grey for notes, calls and emails), the description, and the linked record with relative time ("2h ago", "Yesterday").
 - Charts follow the `dataviz` skill: no 3D, no pie charts, light grid lines in `--line`, and axis text in `--ink-3`.
 - **R-26** The dashboard asks for its data again whenever a deal, activity or follow-up changes elsewhere in the app (TanStack Query invalidation), so marking a deal won or adding a follow-up shows up on it when you come back.
 
@@ -540,4 +553,5 @@ The product owner confirmed these on 2026-11-21:
 - The funnel counts the value at a stage or later, by current stage, leaving out Lost (3.5).
 - The dashboard figures, 12-month charts and greeting are as in 4.9. Follow-ups more than 14 days away show only in timelines.
 - The stage colours are as in 4.2, and forms open in a side panel (4.5).
+- The look comes from the mockups. The dashboard follows mockup B with mockup C's funnel, and the pipeline follows mockup C. The whole app uses mockup B's top navigation bar, so there's no sidebar (4.3, 4.8, 4.9).
 - Large data command with an automated speed test (R-29). Rows per page 25, 50 or 100. Phone numbers stored as typed.

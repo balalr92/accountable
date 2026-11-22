@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable - Mockup A, Clarity - Pipeline</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="a-clarity.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar panel" id="nav"></aside>
+  <main class="main" style="max-width:none">
+    <header class="top">
+      <div>
+        <h1>Pipeline</h1>
+        <div class="sub">Drag a card to change its stage or its place in a column</div>
+      </div>
+      <div class="board-stats" id="stats"></div>
+      <div class="actions">
+        <div class="search" id="search"></div>
+        <button class="btn btn-primary" id="newdeal"></button>
+      </div>
+    </header>
+    <section class="board" id="board"></section>
+  </main>
+</div>
+
+<script src="shared.js"></script>
+<script>
+  fill("nav", `<div class="brand"><span class="mark"></span>Accountable</div>` +
+    NAV.map(([k, l]) => `<a class="${k === "pipeline" ? "active" : ""}">${icon(k)}${l}</a>`).join(""));
+  fill("search", icon("search", 16) + "Search deals");
+  fill("newdeal", icon("plus", 16) + "New deal");
+
+  const t = openTotals();
+  fill("stats", `
+    <div><span class="label">Open pipeline</span><span class="num">${money(t.value)}</span></div>
+    <div><span class="label">Expected revenue</span><span class="num">${money(t.expected)}</span></div>
+    <div><span class="label">Open deals</span><span class="num">${t.count}</span></div>`);
+
+  const card = (d, extra = "") => `<div class="deal ${extra}">
+    <div class="deal-name">${d.name}</div>
+    <div class="deal-org">${d.org}</div>
+    <div class="deal-foot">
+      <span class="deal-val">${money(d.value)}</span>
+      <span class="deal-when">${d.late ? `<span class="late-tag">Late</span>` : ""}<span class="deal-date ${d.late ? "late" : ""}">${shortDate(d.close).slice(0, 6)}</span></span>
+    </div></div>`;
+
+  fill("board", STAGES.map((s) => {
+    const sum = stageSummary(s.key);
+    let cards = sum.deals.map((d) => card(d, d.name === "Fleet tracking rollout" ? "lifted" : "")).join("");
+    if (s.key === "negotiation") cards = cards.replace(/(<div class="deal [^"]*">[\s\S]*?<\/div><\/div>)/, "$1" + '<div class="placeholder"></div>');
+    return `<div class="col">
+      <div class="col-head">
+        <div class="col-title"><span class="dot" style="background:${s.color}"></span>${s.name}<span class="count">${sum.count}</span></div>
+        <div class="col-value">${money(sum.value, true)}</div>
+        <div class="col-exp">${s.open ? `Expected <span class="num">${money(sum.expected, true)}</span>` : (s.key === "won" ? "Won in total" : "Lost in total")}</div>
+      </div>
+      <div class="add">${icon("plus", 14)}Add deal</div>
+      ${cards}
+      ${s.open ? "" : `<div class="view-all">View all ${sum.count} in Deals</div>`}
+    </div>`;
+  }).join(""));
+</script>
+</body>
+</html>

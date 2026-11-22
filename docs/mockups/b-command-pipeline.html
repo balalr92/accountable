@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable - Mockup B, Command - Pipeline</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="b-command.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="topbar panel" id="topbar"></nav>
+
+  <div class="title-row">
+    <div><h1>Pipeline</h1><div class="sub">Drag a card to change its stage or its place in a column</div></div>
+  </div>
+
+  <section class="panel strip">
+    <div class="strip-top">
+      <div class="strip-figs" id="figs"></div>
+      <div class="sub">Share of open pipeline value by stage</div>
+    </div>
+    <div class="segbar" id="seg"></div>
+  </section>
+
+  <section class="board" id="board"></section>
+</div>
+
+<script src="shared.js"></script>
+<script>
+  fill("topbar", `<div class="brand"><span class="mark"></span>Accountable</div>
+    <div class="tabs">${NAV.map(([k, l]) => `<a class="${k === "pipeline" ? "active" : ""}">${icon(k, 16)}${l}</a>`).join("")}</div>
+    <div class="right"><div class="search">${icon("search", 16)}Search deals</div>
+    <button class="btn btn-primary">${icon("plus", 16)}New deal</button></div>`);
+
+  const t = openTotals();
+  fill("figs", `
+    <div><span class="label">Open pipeline</span><span class="num">${money(t.value)}</span></div>
+    <div><span class="label">Expected revenue</span><span class="num">${money(t.expected)}</span></div>
+    <div><span class="label">Open deals</span><span class="num">${t.count}</span></div>`);
+
+  const open = STAGES.filter((s) => s.open);
+  fill("seg", open.map((s) => {
+    const v = stageSummary(s.key).value;
+    return `<div class="seg" style="flex:${v};background:${s.color};color:${s.text}">${s.name} ${money(v, true)}</div>`;
+  }).join(""));
+
+  const card = (s, d) => `<div class="deal ${d.late ? "late" : ""}">
+    <div class="deal-top"><div class="deal-name">${d.name}</div>${d.late ? '<span class="late-tag">Late</span>' : ""}</div>
+    <div class="deal-org">${d.org}</div>
+    <div class="deal-top"><span class="deal-val">${money(d.value)}</span><span class="deal-date">${shortDate(d.close).slice(0, 6)}</span></div>
+    <div class="prob"><div class="track"><i style="width:${d.prob}%;background:${s.key === "negotiation" ? "var(--cerulean)" : s.color}"></i></div>${d.prob}% . ${money(d.expected, true)}</div>
+  </div>`;
+
+  const mini = (d) => `<div class="mini"><span class="n">${d.name}</span><span class="num">${money(d.value, true)}</span></div>`;
+
+  fill("board", STAGES.map((s) => {
+    const sum = stageSummary(s.key);
+    return `<div>
+      <div class="col-chip" style="background:${s.color};color:${s.text}">
+        <div class="t">${s.name}<span class="c">${sum.count}</span></div>
+        <div class="v">${money(sum.value, true)}</div>
+        <div class="e">${s.open ? "Expected " + money(sum.expected, true) : "All time"}</div>
+      </div>
+      <div class="add">${icon("plus", 14)}Add deal</div>
+      ${s.open ? sum.deals.map((d) => card(s, d)).join("") : sum.deals.map(mini).join("") + `<div class="view-all">View all ${sum.count}</div>`}
+    </div>`;
+  }).join(""));
+</script>
+</body>
+</html>

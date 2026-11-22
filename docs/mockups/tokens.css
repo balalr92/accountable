@@ -1,0 +1,87 @@
+/* Brand tokens from docs/spec.md section 4.1. Light mode only. */
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&display=swap");
+
+:root {
+  --sea-green: #06D6A0;
+  --marigold: #FFC145;
+  --coral: #F78C6B;
+  --cerulean: #118AB2;
+  --raspberry: #EF476F;
+  --midnight: #073B4C;
+  --sea-mist: #CDD8DB;
+
+  --sea-green-ink: #047A5C;
+  --marigold-ink: #8A5D00;
+  --coral-ink: #B4502F;
+  --raspberry-ink: #C42350;
+
+  --page: #F0F4F5;
+  --panel: #FFFFFF;
+  --ink: var(--midnight);
+  --ink-2: #3C6170;
+  --ink-3: #6E8A94;
+  --line: #E3EAEC;
+
+  --radius-panel: 14px;
+  --radius-control: 8px;
+  --shadow-panel: 0 1px 2px rgba(7, 59, 76, .06), 0 4px 16px rgba(7, 59, 76, .05);
+  --shadow-lift: 0 8px 24px rgba(7, 59, 76, .16);
+
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.45 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.axis { font: 11px var(--mono); }
+.axis.strong { font-weight: 600; font-size: 12px; }
+
+.panel {
+  background: var(--panel);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+}
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 36px; padding: 0 14px;
+  border: 0; border-radius: var(--radius-control);
+  font: 600 14px var(--sans); cursor: pointer;
+}
+.btn-primary { background: var(--sea-green); color: var(--midnight); }
+.btn-secondary { background: var(--panel); color: var(--midnight); box-shadow: var(--shadow-panel); }
+
+.search {
+  display: flex; align-items: center; gap: 8px;
+  height: 36px; width: 260px; padding: 0 12px;
+  background: var(--panel); border-radius: var(--radius-control);
+  color: var(--ink-3); box-shadow: var(--shadow-panel);
+}
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 2px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.late-tag {
+  display: inline-flex; align-items: center;
+  padding: 1px 7px; border-radius: 999px;
+  background: #FDE6EC; color: var(--raspberry-ink);
+  font-size: 11px; font-weight: 600;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+
+.label {
+  font-size: 12px; font-weight: 500; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--ink-3);
+}
