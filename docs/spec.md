@@ -1,0 +1,543 @@
+# Spec: the Accountable MVP
+
+This spec turns `docs/intent.md` into requirements and designs that can be built and tested. The intent decides what to build, and this spec decides how. Where they disagree, the intent wins and this spec gets fixed. The stack is in `docs/TECH_STACK.md`.
+
+Requirements have IDs (R-xx) so tests and status notes can refer to them.
+
+---
+
+## 1. Rules everyone needs to know
+
+### 1.1 Stages and probabilities
+
+| Stage       | Usual probability | Open or closed |
+|-------------|-------------------|----------------|
+| New         | 10%               | Open           |
+| Qualified   | 20%               | Open           |
+| Proposal    | 40%               | Open           |
+| Negotiation | 60%               | Open           |
+| Won         | 100%              | Closed         |
+| Lost        | 0%                | Closed         |
+
+- **R-01** A new deal takes its stage's usual probability unless the user enters one.
+- **R-02** When a deal's stage changes, its probability is set to the new stage's usual probability. A probability the user edits by hand is kept until the next change of stage. Editing the stage and the probability in the same save keeps the probability the user entered.
+- **R-03** When a deal moves to Won or Lost and its close date is in the future, the close date becomes today. A user can still edit it afterwards. This keeps "won this month" right on the dashboard.
+- **R-04** A deal is **late** when it is open and its close date is before today.
+- **R-28** A deal can be moved from Won or Lost back to an open stage. When it is, the user must give a new close date of today or later. On the board, a small prompt asks for it when the card is dropped, filled in with today + 30 days. Cancelling puts the card back. On the deal form, the close date field is marked and must be changed before the deal can be saved.
+
+### 1.2 Money
+
+- **R-05** Values are whole US dollars, stored as integers. They're always shown with their currency: `$48,000`, and `$1.2M` or `$48k` on charts and cards where space is tight.
+- **R-06** Expected revenue of a deal = value x probability / 100, rounded to the nearest dollar. Expected revenue of a group = the sum over the group's deals.
+- **R-07** "Open pipeline" means the deals at New, Qualified, Proposal or Negotiation.
+
+### 1.3 Stage-change entries
+
+- **R-08** Every change of stage, by drag or by form, writes an activity of type `stage_change` on the deal, described as "Moved from Proposal to Negotiation", and dated now. These entries show up in the deal's timeline and in recent activity on the dashboard. They can't be edited or deleted, so the history stays complete. They go only when their deal is deleted.
+- **R-09** Moving a card within its own column is a reorder, not a change of stage, so it writes no entry.
+
+### 1.4 Deleting
+
+- **R-10** Deleting an organization sets `organization_id` to empty on its contacts and deals, and keeps them.
+- **R-11** Deleting a contact deletes the activities logged on that contact. Deals that had this contact as their main contact are kept with no main contact, and so are their activities.
+- **R-12** Deleting a deal deletes its activities, including its stage-change entries.
+- **R-13** Before anything is deleted, a dialog asks first and names what will happen, with counts, for example: "Delete Northwind Logistics? Its 4 contacts and 3 deals will be kept, with no organization." The server works out the counts (see 3.2).
+
+### 1.5 Follow-ups
+
+- **R-14** A follow-up is an activity with a follow-up date that isn't done. The dashboard puts it in one of three groups:
+  - **Overdue**: the date is before today
+  - **Due today**: the date is today
+  - **Upcoming**: the date is between tomorrow and today + 14 days
+- Follow-ups more than 14 days away don't show on the dashboard. They still show in timelines.
+- **R-15** Ticking a follow-up as done, on the dashboard or in a timeline, takes it off the dashboard straight away. Unticking it puts it back.
+- "Today" is the date on the user's computer. The frontend sends it as `today=YYYY-MM-DD` on each request where it matters, so the server and the browser agree on the date.
+
+### 1.6 Required fields
+
+| Record       | Required                                                                 |
+|--------------|--------------------------------------------------------------------------|
+| Organization | name                                                                     |
+| Contact      | name, status, and at least one of email or phone                         |
+| Deal         | name, stage, value (0 or more), organization, close date                 |
+| Activity     | type, description, date, and exactly one of contact or deal              |
+
+- **R-16** The server checks these and rejects a bad save with 422 and an error for each field. The form shows each error under its field.
+- **R-17** Emails must look like an email. Websites get `https://` added if the user leaves it out. Probabilities run from 0 to 100. Phone numbers are stored as typed, with only the spaces at either end removed, so extensions and international formats are fine. A deal's value is whole dollars and can be $0.
+- **R-27** When a new or edited contact has the same email as another contact (ignoring case), or an organization has the same name as another, the form shows "A contact with this email already exists" with a link to that record. The user can still save. The check runs when the user leaves the field.
+- **R-18** A deal can lose its organization when the organization is deleted (R-10). That deal still shows everywhere as "No organization". Moving its card or ticking its follow-ups still works, but saving the deal form needs an organization picked again. The form says so above the field.
+
+---
+
+## 2. Data model
+
+The data is in SQLite, defined with SQLAlchemy Core `Table` objects in `backend/accountable/db/schema.py`. All ids are integers. Every table has `created_at` and `updated_at`, stored as UTC ISO timestamps.
+
+### organizations
+
+| Column   | Type    | Notes                     |
+|----------|---------|---------------------------|
+| id       | int PK  |                           |
+| name     | text    | required, indexed         |
+| website  | text    | nullable                  |
+| industry | text    | nullable, indexed         |
+| notes    | text    | nullable                  |
+
+### contacts
+
+| Column          | Type    | Notes                                              |
+|-----------------|---------|----------------------------------------------------|
+| id              | int PK  |                                                    |
+| name            | text    | required, indexed                                  |
+| email           | text    | nullable, indexed                                  |
+| phone           | text    | nullable                                           |
+| job_title       | text    | nullable                                           |
+| organization_id | int FK  | nullable, `ON DELETE SET NULL`, indexed            |
+| status          | text    | `lead`, `qualified` or `customer`; indexed         |
+
+### deals
+
+| Column          | Type    | Notes                                                         |
+|-----------------|---------|---------------------------------------------------------------|
+| id              | int PK  |                                                               |
+| name            | text    | required, indexed                                             |
+| organization_id | int FK  | nullable in the database (R-18), `ON DELETE SET NULL`         |
+| contact_id      | int FK  | main contact, nullable, `ON DELETE SET NULL`                  |
+| stage           | text    | one of the six stages; indexed                                |
+| value           | int     | whole US dollars, 0 or more                                   |
+| probability     | int     | 0 to 100                                                      |
+| close_date      | date    | indexed                                                       |
+| position        | float   | order within its stage column, lower is higher on the board   |
+
+Index on `(stage, position)` for the board.
+
+### activities
+
+| Column          | Type     | Notes                                                       |
+|-----------------|----------|-------------------------------------------------------------|
+| id              | int PK   |                                                             |
+| type            | text     | `note`, `call`, `email` or `stage_change`                   |
+| description     | text     | required                                                    |
+| occurred_at     | datetime | when it happened; indexed                                   |
+| contact_id      | int FK   | nullable, `ON DELETE CASCADE`                               |
+| deal_id         | int FK   | nullable, `ON DELETE CASCADE`                               |
+| follow_up_date  | date     | nullable, indexed                                           |
+| follow_up_done  | bool     | default false                                               |
+
+A check constraint makes sure exactly one of `contact_id` and `deal_id` is set. SQLite foreign keys are turned on for each connection (`PRAGMA foreign_keys=ON`), so the database itself applies R-10 to R-12. The backend tests check this.
+
+### Board order
+
+- **R-19** A dropped card gets a `position` halfway between the cards above and below it. Dropped at the top it's the first position minus 1, and at the bottom the last plus 1. When the gap between neighbours gets below 1e-6, the server renumbers that column 1, 2, 3, and so on in the same transaction. A new deal goes to the top of its column.
+
+---
+
+## 3. API
+
+JSON over HTTP under `/api`, using FastAPI with Pydantic v2 models. Dates are `YYYY-MM-DD` and timestamps are ISO 8601. Errors use FastAPI's standard `{"detail": ...}` shape.
+
+### 3.1 Lists
+
+Every list endpoint takes:
+
+| Param     | Meaning                                                    |
+|-----------|------------------------------------------------------------|
+| `q`       | search text, case-insensitive substring match              |
+| `sort`    | a column name from that endpoint's allowed list            |
+| `order`   | `asc` or `desc`                                            |
+| `page`    | starting at 1                                              |
+| `page_size` | 25, 50 or 100; 25 by default                             |
+
+and returns `{ "items": [...], "total": 1234, "page": 1, "page_size": 25 }`.
+
+- **R-20** Searching, sorting and paging all happen in SQL. A sort column that isn't allowed returns 422. Ties are broken by `id` so pages stay stable.
+
+| Endpoint                 | Search covers                         | Sortable by                                                   | Extra filters                         |
+|--------------------------|---------------------------------------|---------------------------------------------------------------|---------------------------------------|
+| `GET /api/organizations` | name, industry, website               | name, industry, contact_count, deal_count, open_value, created_at | -                                 |
+| `GET /api/contacts`      | name, email, phone, job title, org name | name, email, organization, status, created_at              | `status` (repeatable)                 |
+| `GET /api/deals`         | name, org name, contact name          | name, organization, stage, value, probability, close_date      | `stage` (repeatable), `late=true`     |
+
+List items carry the names a row needs, such as `organization_name` and `contact_name`, so the frontend never asks again row by row. Deal items also carry `expected_revenue` and `is_late`.
+
+### 3.2 Records
+
+| Method and path                         | Purpose                                                                  |
+|-----------------------------------------|--------------------------------------------------------------------------|
+| `POST /api/{kind}`                      | create; returns the record with 201                                      |
+| `GET /api/{kind}/{id}`                  | one record with what its page needs (below)                              |
+| `PATCH /api/{kind}/{id}`                | partial update                                                           |
+| `DELETE /api/{kind}/{id}`               | delete; returns 204                                                      |
+| `GET /api/{kind}/{id}/delete-impact`    | counts for the confirm dialog, such as `{contacts: 4, deals: 3}`         |
+| `GET /api/contacts/duplicates?email=&exclude_id=` | contacts with the same email, for R-27                         |
+| `GET /api/organizations/duplicates?name=&exclude_id=` | organizations with the same name, for R-27                 |
+
+`{kind}` is `organizations`, `contacts` or `deals`.
+
+- `GET /api/organizations/{id}` adds its contacts, its deals, and its open value and expected revenue.
+- `GET /api/contacts/{id}` adds its organization, the deals where it's the main contact, and its timeline.
+- `GET /api/deals/{id}` adds its organization, its main contact, expected revenue, `is_late` and its timeline.
+- A deal's timeline is its activities, newest `occurred_at` first.
+- A contact's timeline is the activities logged on the contact plus the activities on deals where they're the main contact, newest first. Each deal entry is labelled with the deal's name and links to it.
+
+### 3.3 Activities
+
+| Method and path               | Purpose                                                       |
+|-------------------------------|---------------------------------------------------------------|
+| `POST /api/activities`        | log a note, call or email with `contact_id` or `deal_id`      |
+| `PATCH /api/activities/{id}`  | edit, or tick `follow_up_done`; 409 for a `stage_change`      |
+| `DELETE /api/activities/{id}` | delete; 409 for a `stage_change` (R-08)                       |
+
+A client can't create `stage_change` activities. Only the server writes them (R-08).
+
+### 3.4 Pipeline
+
+| Method and path                 | Purpose                                                                          |
+|---------------------------------|----------------------------------------------------------------------------------|
+| `GET /api/pipeline`             | every stage with `count`, `total_value`, `expected_revenue` and its cards; also board totals for open deals |
+| `POST /api/deals/{id}/move`     | body `{stage, before_id?, after_id?, close_date?}`; changes stage (R-02, R-03, R-08) and position (R-19) in one transaction, and returns the updated deal plus the new totals for each column and the board. `close_date` is required, and must be today or later, when moving from Won or Lost to an open stage (R-28); otherwise 422 |
+
+- **R-21** Open columns return all their cards. Won and Lost return the 50 with the latest close dates, plus their full count and totals, and the column shows a "View all in Deals" link. That keeps the board quick with thousands of closed deals.
+- A card has the deal's id, name, organization name, value, probability, close date and `is_late`.
+
+### 3.5 Dashboard
+
+`GET /api/dashboard?today=YYYY-MM-DD` returns, in one response:
+
+| Key                | Contents                                                                                       |
+|--------------------|------------------------------------------------------------------------------------------------|
+| `kpis`             | open pipeline value and count, expected revenue, revenue won this month and the change from last month, deals won this month, win rate over the last 90 days (won / (won + lost)) |
+| `monthly`          | the last 12 months with `revenue_won`, `deals_won` and `deals_lost`, months with nothing included as zeros |
+| `funnel`           | for each stage from New to Won, the value of deals at that stage or a later one, leaving out Lost |
+| `stages`           | for each open stage, count, value and expected revenue                                        |
+| `recent_activity`  | the 10 newest activities of any type, with the name and link of the contact or deal          |
+| `follow_ups`       | `overdue`, `due_today` and `upcoming` lists (R-14), with the date, description and linked record |
+
+A won deal counts in the month of its close date.
+
+### 3.6 Seeding
+
+- **R-22** When the database file is missing or empty at startup, the backend creates the tables and loads the sample data. `npm run seed` deletes the data and loads the sample data again.
+- The sample data is made up and the same every time (fixed random seed), with dates set relative to the day it's seeded:
+  - 25 organizations in 6 to 8 industries, such as logistics, healthcare, retail, manufacturing, financial services, education and hospitality
+  - 80 contacts: about 40% leads, 25% qualified and 35% customers, a few with no organization
+  - 60 deals from $5k to $100k: about 25 open across the four open stages, of which 4 are late, about 22 won and 13 lost, closed across the last 12 months
+  - about 200 activities, including a stage-change trail for each deal that moved, 5 overdue follow-ups, 2 due today and 6 upcoming
+- **R-29** `npm run seed -- --large` adds about 5,000 of each record type on top of the sample data, for checking speed by hand. The same generator feeds a backend speed test (section 7).
+
+---
+
+## 4. Design
+
+### 4.1 Brand tokens
+
+These come from the brand skill and are CSS custom properties in `frontend/src/styles/tokens.css`. Light mode only.
+
+```css
+:root {
+  /* brand */
+  --sea-green: #06D6A0;
+  --marigold:  #FFC145;
+  --coral:     #F78C6B;
+  --cerulean:  #118AB2;
+  --raspberry: #EF476F;
+  --midnight:  #073B4C;
+  --sea-mist:  #CDD8DB;
+
+  /* text versions of the bright colors, dark enough to read on white */
+  --sea-green-ink: #047A5C;
+  --marigold-ink:  #8A5D00;
+  --coral-ink:     #B4502F;
+
+  /* surfaces */
+  --page:   #F0F4F5;
+  --panel:  #FFFFFF;
+  --ink:    var(--midnight);
+  --ink-2:  #3C6170;  /* secondary text */
+  --ink-3:  #6E8A94;  /* hints, axis labels */
+  --line:   #E3EAEC;  /* table row dividers, never panel outlines */
+
+  --radius-panel: 14px;
+  --radius-control: 8px;
+  --shadow-panel: 0 1px 2px rgba(7,59,76,.06), 0 4px 16px rgba(7,59,76,.05);
+  --shadow-lift:  0 8px 24px rgba(7,59,76,.16);
+}
+```
+
+- **Fonts**: Instrument Sans for headings and body, JetBrains Mono for every number, amount, date and id (tabular figures), and Instrument Serif only for the dashboard greeting line. They load from Google Fonts with `display=swap`.
+- **Type scale**: 28/600 for page titles, 18/600 for panel titles, 14/400 for body and table text, 12/500 uppercase with 0.04em tracking for column headings and KPI labels, and 32/500 JetBrains Mono for KPI figures.
+- **Panels**: white, `--radius-panel`, `--shadow-panel` and no border. Never a coloured edge on one side, and never a rule across the top of the page.
+- **Buttons**: primary is Sea Green with Midnight text, secondary is white with Midnight text, and danger is Raspberry with white text. All are 36px high.
+- **Gradients**: none, except a soft Sea Green fill under the revenue line on the dashboard.
+
+### 4.2 Stage colors
+
+Won and Lost are fixed by meaning. The four open stages use the rest of the palette in brand order:
+
+| Stage       | Color                    | Text on it |
+|-------------|--------------------------|------------|
+| New         | Cerulean `#118AB2`       | white      |
+| Qualified   | Marigold `#FFC145`       | Midnight   |
+| Proposal    | Coral `#F78C6B`          | Midnight   |
+| Negotiation | Midnight `#073B4C`       | white      |
+| Won         | Sea Green `#06D6A0`      | Midnight   |
+| Lost        | Sea Mist `#CDD8DB`       | Midnight   |
+
+Raspberry is kept for alerts: late deals, overdue follow-ups, the delete button and form errors. Contact statuses use pills: lead is Cerulean, qualified is Marigold and customer is Sea Green.
+
+### 4.3 Layout
+
+```
++--------------+---------------------------------------------------------+
+|  Accountable |  Page title                         [Search]  [+ New]   |
+|              |                                                         |
+|  Dashboard   |  +---------------------------------------------------+  |
+|  Pipeline    |  |                                                   |  |
+|  Deals       |  |              page content in panels               |  |
+|  Contacts    |  |                                                   |  |
+|  Organizations|  +---------------------------------------------------+  |
+|              |                                                         |
++--------------+---------------------------------------------------------+
+```
+
+- A white sidebar, 232px wide, sits on the left with the wordmark "Accountable" in Instrument Sans 600 and the five sections with simple line icons (lucide-react). The current section gets a pale Sea Green pill behind it with `--sea-green-ink` text.
+- Content goes up to 1440px wide with 32px padding, designed for screens 1280px and wider. Below 1024px the sidebar shrinks to icons only.
+- **R-23** Each record has its own URL (`/contacts/42`), and so does each list's search, sort, page and filter (`/deals?q=acme&sort=value&order=desc&page=2`). Refreshing or going back keeps where you were.
+
+### 4.4 Tables (Organizations, Contacts, Deals)
+
+```
+Deals                                               [Search deals...]  [+ New deal]
+[All stages v]  [ ] Late only                                    1-25 of 312
++-------------------------------------------------------------------------------+
+| NAME ^          ORGANIZATION     STAGE        VALUE      PROB.  CLOSE DATE    |
+|-------------------------------------------------------------------------------|
+| Fleet tracking  Northwind Log.   (Proposal)   $48,000    40%    12 Dec 2026   |
+| ERP rollout     Harbor Health    (Negotiat.)  $92,500    60%    ! 03 Nov 2026 |
+| ...                                                            [edit] [delete] |
++-------------------------------------------------------------------------------+
+                                                       < Prev  Page 1 of 13  Next >
+```
+
+- Uses TanStack Table in manual mode, with the server doing sorting and paging (R-20).
+- Typing in search waits 250ms before it asks the server, and goes back to page 1.
+- Clicking a column heading sorts by it ascending, a second click sorts descending, and a third goes back to the default sort. An arrow shows which column and which way.
+- Clicking a row opens the record's page. Edit and delete icon buttons show on each row when you hover over it or tab to it.
+- The row for a late deal gets a small Raspberry "Late" tag beside its close date, and the date is in Raspberry ink.
+- Amounts are right-aligned in JetBrains Mono.
+- Under the table, a "Rows per page" menu offers 25, 50 and 100. The choice is kept in the URL (`page_size=50`) and changing it goes back to page 1.
+- An empty state says what's missing and offers the add button: "No deals match "acme"." and "Clear search".
+- While loading, grey rows hold the space, so the table doesn't jump.
+- Contacts has status filter chips: All, Lead, Qualified and Customer. Deals has a stage menu and a "Late only" checkbox.
+
+Columns:
+
+- **Organizations**: name, industry, website, contacts, open deals value
+- **Contacts**: name, status, organization, job title, email, phone
+- **Deals**: name, organization, stage, value, probability, expected revenue, close date
+
+### 4.5 Forms
+
+- Add and edit open in a side panel, 480px wide, sliding in from the right over a dimmed page. The list stays visible behind it. Escape or Cancel closes it, and if anything has changed it asks first.
+- Uses React Hook Form with a Zod schema that has the same rules as the server (1.6). Server errors (422) show under their fields too.
+- Organization and contact are picked with searchable comboboxes that ask the server as you type, so they work with thousands of records. On the deal form, the contact list shows people at the chosen organization first.
+- Changing the stage on the deal form fills in that stage's usual probability. The probability field then reads "Usual for Proposal: 40%" under it, and the user can overwrite it (R-02).
+- Value is typed as a number and shown with a `$` prefix and thousands separators.
+- Contact email and organization name show the duplicate warning from R-27 under the field, in `--ink-2` with a Marigold dot. It's a warning, not an error, so it doesn't stop the save.
+- Saving shows a toast at the bottom right, such as "Deal saved", and closes the panel.
+
+### 4.6 Delete confirmation
+
+A centred dialog, 420px wide:
+
+```
+Delete "Harbor Health"?
+
+Its 6 contacts and 2 deals will be kept, with no organization.
+This can't be undone.
+
+                                   [Cancel]  [Delete organization]
+```
+
+The counts come from `delete-impact` (R-13). The delete button is Raspberry and the dialog opens with focus on Cancel.
+
+### 4.7 Record pages
+
+```
+< Contacts
++--------------------------------------------+  +-----------------------------+
+| Dana Whitfield            (Customer)       |  | Log activity                |
+| Head of Operations, Northwind Logistics    |  | (Note) (Call) (Email)       |
+| dana@northwind.com  .  +1 415 555 0134     |  | [What happened...         ] |
+|                              [Edit] [Delete]|  | Date [21 Nov 2026]          |
++--------------------------------------------+  | Follow up [        ] (opt.) |
++--------------------------------------------+  |               [Log activity]|
+| Timeline                                   |  +-----------------------------+
+|  o Call . 20 Nov 2026                      |  +-----------------------------+
+|    Walked through the proposal...          |  | Deals                       |
+|    Follow up 25 Nov  [ ] done              |  | Fleet tracking  $48,000     |
+|  o Moved from Proposal to Negotiation      |  | Proposal . closes 12 Dec    |
+|  ...                                       |  +-----------------------------+
++--------------------------------------------+
+```
+
+- The page has two columns: the main record and its timeline on the left (about two-thirds), and linked records with the log form on the right.
+- **Organization**: header with website and industry, then panels for its contacts and its deals with open value and expected revenue. No timeline, since activities belong to contacts and deals.
+- **Contact**: header with status pill, organization link, email (mailto) and phone, then the timeline, the log form and the deals where they're the main contact.
+- **Deal**: header with stage pill, value, probability, expected revenue and close date (Raspberry with "Late" when late), and links to the organization and main contact, then the timeline and the log form.
+- **Timeline**: newest first. Each entry has an icon for its type (note, call, email, and an arrow for a stage change), the date and time, and the description. A follow-up date with a done checkbox shows below, in Raspberry when overdue. Stage-change entries are in muted text with no edit or delete. Other entries can be edited in place and deleted. On a contact's page, entries from their deals carry a small link with the deal's name.
+- **R-24** Logging an activity adds it to the top of the timeline straight away and refreshes the dashboard data.
+
+### 4.8 Pipeline
+
+```
+Pipeline                  Open pipeline $1.24M  .  Expected $412k  .  25 deals
++-----------+ +-----------+ +-----------+ +-----------+ +---------+ +---------+
+| NEW     6 | | QUALIF. 7 | | PROPOSAL 5| | NEGOT.  4 | | WON  22 | | LOST 13 |
+| $210k     | | $318k     | | $402k     | | $310k     | | $1.1M   | | $480k   |
+| exp $21k  | | exp $64k  | | exp $161k | | exp $186k | |         | |         |
+| [+ Add]   | | [+ Add]   | | [+ Add]   | | [+ Add]   | | [+ Add] | | [+ Add] |
+| +-------+ | | +-------+ | |           | |           | |         | |         |
+| |Fleet  | | | |ERP    | | |   ...     | |   ...     | |  ...    | |  ...    |
+| |Northw.| | | |Harbor | | |           | |           | |         | |         |
+| |$48,000| | | |$92.5k | | |           | |           | |         | |         |
+| |12 Dec | | | |!Late  | | |           | |           | |         | |         |
+| +-------+ | | +-------+ | |           | |           | |         | |         |
++-----------+ +-----------+ +-----------+ +-----------+ +---------+ +---------+
+```
+
+- Uses dnd-kit, with one sortable list per column and cards that can move between lists. Mouse, touch and keyboard (space to pick up, arrows to move, space to drop) all work, and screen readers hear "Moved Fleet tracking to Negotiation, position 2 of 5".
+- The six columns, each 264px wide, fill the width and the board scrolls sideways if they don't fit. Each column scrolls on its own, and its header stays put.
+- The column header has the stage name with a dot in its color (4.2), a count, a total value, and expected revenue for open stages.
+- The board header shows open pipeline value, expected revenue and the number of open deals.
+- A card shows the deal name (two lines at most), the organization, the value in JetBrains Mono, and the close date. A late card has a Raspberry "Late" tag and Raspberry date, with no coloured edge. The card lifts with `--shadow-lift` while dragged, and the drop spot shows as a dashed placeholder.
+- **R-25** On drop, the card, the column totals and the board totals update straight away. The server call (3.4) then confirms them. If the call fails, the card goes back to where it was and a toast says "Couldn't move the deal. Try again."
+- Dropping a Won or Lost card into an open column opens a small prompt beside the card: "Reopen Fleet tracking? New close date [21 Dec 2026]" with Cancel and Reopen (R-28). Nothing is saved, and the totals don't change, until the user picks Reopen.
+- Clicking a card (without dragging) opens the deal's page.
+- "+ Add" in a column opens the deal form with that stage set and its probability filled in. The new card shows at the top of the column.
+
+### 4.9 Dashboard
+
+```
+Good afternoon.                                                   21 Nov 2026
++-------------+ +-------------+ +-------------+ +-------------+ +-------------+
+| OPEN PIPE.  | | EXPECTED    | | WON IN NOV  | | DEALS WON   | | WIN RATE    |
+| $1.24M      | | $412k       | | $186k       | | 4           | | 63%         |
+| 25 deals    | | value x prob| | +18% vs Oct | | this month  | | last 90 days|
++-------------+ +-------------+ +-------------+ +-------------+ +-------------+
++---------------------------------------------+ +---------------------------+
+| Revenue won, last 12 months       (line)    | | Pipeline funnel           |
+|                                             | | New        ============== |
+|          /\      __/                        | | Qualified  ==========     |
+|   ___/\_/  \____/                           | | Proposal   =======        |
+|                                             | | Negotiation ====          |
++---------------------------------------------+ | Won        ==             |
++---------------------------------------------+ +---------------------------+
+| Deals won and lost by month       (bars)    | +---------------------------+
+|   || |  ||  |||  ...                        | | Follow-ups                |
++---------------------------------------------+ | Overdue (5)               |
++---------------------------------------------+ |  [ ] Send revised quote   |
+| Recent activity                             | |      Harbor Health . 2d   |
+|  Moved ERP rollout from Proposal to Neg.    | | Due today (2)             |
+|  Call with Dana Whitfield . 2h ago          | | Upcoming (6)              |
++---------------------------------------------+ +---------------------------+
+```
+
+- The greeting is in Instrument Serif at 28px, changes with the time of day, and has no exclamation mark.
+- **KPI row**: five stat tiles. "Won in Nov" compares with last month, in `--sea-green-ink` when up and Raspberry when down, with an arrow so the colour isn't the only sign.
+- **Revenue won**: a Recharts area/line chart in Sea Green with a soft fill under it, months on the x axis and short dollar labels on the y axis. Hovering shows the month, revenue and deals won.
+- **Deals won and lost by month**: grouped bars, Sea Green for won and Sea Mist for lost, with a legend.
+- **Pipeline funnel**: horizontal bars in stage colors, widest at New, each labelled with its stage, value and count, and the drop from the stage above as a percentage. Clicking a stage opens the Deals list filtered to it.
+- **Follow-ups**: grouped as Overdue (Raspberry heading), Due today and Upcoming, each with a checkbox, the description, the linked record and the date (overdue items say "3 days overdue"). Ticking an item fades it out (R-15). When there are none, it says "No follow-ups due in the next 14 days."
+- **Recent activity**: the 10 newest entries with type icon, description, linked record and relative time ("2h ago", "Yesterday").
+- Charts follow the `dataviz` skill: no 3D, no pie charts, light grid lines in `--line`, and axis text in `--ink-3`.
+- **R-26** The dashboard asks for its data again whenever a deal, activity or follow-up changes elsewhere in the app (TanStack Query invalidation), so marking a deal won or adding a follow-up shows up on it when you come back.
+
+### 4.10 Tone
+
+- Labels are short and plain: "New deal", "Log activity", "Delete contact" and "Close date".
+- Messages say what happened: "Deal saved", "Contact deleted" and "Couldn't save. Check the fields marked in red." No exclamation marks.
+- Money always has its currency (R-05), and dates read as `21 Nov 2026`.
+
+### 4.11 Accessibility
+
+- Text meets WCAG AA contrast. That's why the `-ink` colors exist.
+- Every control can be used by keyboard, with a visible focus ring (2px Cerulean).
+- Status, stage and late tags carry text, so they don't rely on colour alone.
+
+---
+
+## 5. Frontend structure
+
+```
+frontend/src/
+  api/          typed fetch client and one module per resource
+  components/   Panel, Button, Pill, DataTable, SidePanel, ConfirmDialog, Timeline, ...
+  features/
+    dashboard/  organizations/  contacts/  deals/  pipeline/  activities/
+  lib/          money and date formatting, stage constants
+  styles/       tokens.css, base.css
+  App.tsx, main.tsx, routes.tsx
+```
+
+Libraries: React Router (routes and URL state), TanStack Query (server data and invalidation), TanStack Table, React Hook Form with Zod, dnd-kit, Recharts, lucide-react, and Sonner for toasts. Stage names and probabilities are in one constants module that mirrors the backend's.
+
+## 6. Backend structure
+
+```
+backend/accountable/
+  main.py         FastAPI app, routers, startup seeding
+  db/             schema.py, engine.py (SQLite path, PRAGMA foreign_keys)
+  rules/          stages.py (probabilities, R-02/R-03), money.py, follow_ups.py
+  repos/          one module per table, SQLAlchemy Core queries only
+  routers/        organizations, contacts, deals, activities, pipeline, dashboard
+  seed/           sample data generator and `python -m accountable.seed`
+backend/tests/
+```
+
+- The database file is `data/accountable.db`, which git ignores. Tests set `ACCOUNTABLE_DB` to a temporary file.
+- The business rules are plain functions in `rules/` with no database, so they're easy to unit test.
+- Vite sends `/api` to the backend on port 8000. The frontend runs on port 5173.
+
+---
+
+## 7. Testing
+
+| Layer          | Tool        | Covers                                                                                           |
+|----------------|-------------|--------------------------------------------------------------------------------------------------|
+| Backend unit   | pytest      | R-01 to R-04, R-06, R-14 rules; required fields (R-16, R-17); position maths (R-19)              |
+| Backend API    | pytest + FastAPI TestClient on a temp DB | deletes (R-10 to R-12), delete impact counts, stage-change entries (R-08, R-09), reopening (R-28), duplicates (R-27), list search/sort/paging (R-20), pipeline totals, dashboard figures against known data, seeding (R-22) |
+| Backend speed  | pytest on a temp DB loaded with the large data set (R-29) | each list (searched, sorted, last page), the pipeline and the dashboard answer in under 300 ms; marked `slow` but still run by `npm test` |
+| Frontend unit  | Vitest + Testing Library | money and date formatting, follow-up grouping, form validation, probability auto-fill   |
+| End to end     | Playwright Test with installed Chrome | the flows below, with a fresh seeded test database each run                  |
+
+End-to-end flows:
+
+1. The app opens on the dashboard and every chart and panel has data.
+2. Add, search, sort, edit and delete an organization, a contact and a deal, check that the delete dialog shows the counts, and check that changes survive a reload.
+3. Filter contacts by status.
+4. Drag a deal to another column, and check the stage, probability, column totals, timeline entry and deals table. Reorder within a column, reload, and check the order is kept.
+5. Add a deal from a pipeline column.
+6. Log an activity with a follow-up on a contact, see it on the dashboard, tick it done, and see it leave.
+7. Mark a deal won, and see this month's won revenue go up.
+8. No errors in the browser console on any page.
+
+`npm test` runs every layer and fails if any test fails. Then, as the intent asks, a person tries every screen in a real browser before the MVP is called done.
+
+---
+
+## 8. Decisions beyond the intent
+
+The product owner confirmed these on 2026-11-21:
+
+- Deals that lose their organization keep working, and need one picked again only when the deal form is saved (R-18).
+- Closing a deal moves a future close date to today (R-03). Reopening a closed deal asks for a new close date (R-28).
+- Activities on a deal also show on its main contact's timeline (3.2).
+- Stage-change entries can't be edited or deleted (R-08).
+- Values are whole dollars, and $0 is allowed (R-17).
+- Possible duplicate contacts and organizations get a warning, and can still be saved (R-27).
+- Won and Lost columns show their 50 latest deals with a link to the rest (R-21).
+- The funnel counts the value at a stage or later, by current stage, leaving out Lost (3.5).
+- The dashboard figures, 12-month charts and greeting are as in 4.9. Follow-ups more than 14 days away show only in timelines.
+- The stage colours are as in 4.2, and forms open in a side panel (4.5).
+- Large data command with an automated speed test (R-29). Rows per page 25, 50 or 100. Phone numbers stored as typed.
