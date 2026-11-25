@@ -174,3 +174,27 @@ test('dropping on Won goes to the top and keeps the deal there (K3)', async ({ p
   expect(moved.close_date <= dayFromToday(0)).toBe(true)
   await patchDeal(request, deal.id, { name: deal.name }) // still saves with the new stage
 })
+
+test('holding the pointer in the gap between two columns does not crash the board, and the drop still works (flow 4)', async ({ page, request }) => {
+  const org = await makeOrganization(request, 'Gap org')
+  const deal = await makeDeal(request, { organization_id: org.id, stage: 'Proposal', value: 12_000 })
+  await page.goto('/pipeline')
+  await expect(card(page, deal.id)).toBeVisible()
+  const from = (await card(page, deal.id).boundingBox())!
+  const proposal = (await column(page, 'Proposal').boundingBox())!
+  const negotiation = (await column(page, 'Negotiation').boundingBox())!
+  const gapX = (proposal.x + proposal.width + negotiation.x) / 2
+
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(from.x + from.width / 2 + 12, from.y + from.height / 2 + 12, { steps: 4 })
+  // slide down the whole gap: the card's rectangle straddles both columns at every height
+  for (let y = 250; y <= 850; y += 25) await page.mouse.move(gapX, y, { steps: 2 })
+  await page.waitForTimeout(300)
+  await expect(page.getByTestId('count-Proposal')).toBeVisible() // the board is still on screen
+
+  await page.mouse.move(negotiation.x + negotiation.width / 2, negotiation.y + 120, { steps: 8 })
+  await page.mouse.up()
+  await expect(column(page, 'Negotiation').getByTestId(`card-${deal.id}`)).toBeVisible()
+  await expect.poll(async () => (await getJson(request, `/deals/${deal.id}`)).stage).toBe('Negotiation')
+})

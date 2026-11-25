@@ -45,7 +45,7 @@ export function FunnelChart({ rows }: { rows: Dashboard['funnel'] }) {
               <text x="240" y={y + 19} fontSize="13" fontWeight="600" fill="#073B4C">
                 {slice.stage}
               </text>
-              <text x="240" y={y + 36} fontSize="11" fontFamily="var(--mono)" fill="#3C6170">
+              <text x="240" y={y + 36} fontSize="11" fill="#3C6170">
                 {formatMoneyShort(slice.value)}
                 {slice.kept !== null ? ` . ${slice.kept}%` : ''}
               </text>

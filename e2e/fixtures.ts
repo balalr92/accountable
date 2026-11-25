@@ -48,8 +48,13 @@ export async function figure(locator: Locator): Promise<number> {
   return Number((await locator.innerText()).replace(/[^0-9.]/g, ''))
 }
 
-/** Drag a card to the middle of a target element with the mouse, in small steps. */
+/**
+ * Drag a card to a point in a target element with the mouse, in small steps.
+ * A drop near the bottom of the window makes the board autoscroll and a Cancel leaves the page scrolled,
+ * so the card is scrolled into view first or the mouse would go down outside the window.
+ */
 export async function dragTo(page: Page, card: Locator, target: Locator, position: { x: number; y: number } = { x: 0.5, y: 0.5 }) {
+  await card.scrollIntoViewIfNeeded()
   const from = (await card.boundingBox())!
   const to = (await target.boundingBox())!
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)

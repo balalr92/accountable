@@ -24,9 +24,9 @@ function Tip({ active, payload }: { active?: boolean; payload?: { payload: Month
 export function RevenueChart({ months }: { months: Month[] }) {
   const last = months.length - 1
   return (
-    <div className={styles.revenue} data-testid="revenue-chart">
-      <ResponsiveContainer width="100%" height={230}>
-        <AreaChart data={months} margin={{ top: 22, right: 18, bottom: 0, left: 0 }}>
+    <div data-testid="revenue-chart">
+      <ResponsiveContainer width="100%" aspect={760 / 230}>
+        <AreaChart data={months} margin={{ top: 18, right: 18, bottom: 0, left: 0 }}>
           <defs>
             <linearGradient id="revenue-fill" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor="#06D6A0" stopOpacity={0.35} />
@@ -46,7 +46,7 @@ export function RevenueChart({ months }: { months: Month[] }) {
           />
           <Tooltip content={<Tip />} cursor={{ stroke: 'rgba(205,216,219,.4)' }} />
           <Area
-            type="monotone"
+            type="linear"
             isAnimationActive={false}
             dataKey="revenue_won"
             stroke="#06D6A0"

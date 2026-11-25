@@ -79,8 +79,10 @@ export function Board({ board }: { board: BoardData }) {
   }
 
   const collisionDetection: CollisionDetection = (args) => {
-    const pointer = pointerWithin(args)
-    const hits = pointer.length > 0 ? pointer : rectIntersection(args)
+    // A pointer drag only counts what is under the pointer. Falling back to the card's rectangle while the
+    // pointer is in the gap between two columns made the card hop back and forth until React gave up.
+    // The rectangle is for the keyboard, which has no pointer.
+    const hits = args.pointerCoordinates ? pointerWithin(args) : rectIntersection(args)
     let overId = getFirstCollision(hits, 'id')
     if (overId === null) return []
     const stage = columnId(overId)

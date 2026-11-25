@@ -1,4 +1,4 @@
-import { Building2, CircleDollarSign, Kanban, LayoutDashboard, Plus, Users } from 'lucide-react'
+import { Building, CircleDollarSign, LayoutDashboard, Plus, SquareKanban, Users } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useNewDeal } from '../features/deals/NewDealContext'
 import { Button } from './Button'
@@ -7,10 +7,10 @@ import styles from './TopBar.module.css'
 
 const TABS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/pipeline', label: 'Pipeline', icon: Kanban },
+  { to: '/pipeline', label: 'Pipeline', icon: SquareKanban },
   { to: '/deals', label: 'Deals', icon: CircleDollarSign },
   { to: '/contacts', label: 'Contacts', icon: Users },
-  { to: '/organizations', label: 'Organizations', icon: Building2 },
+  { to: '/organizations', label: 'Organizations', icon: Building },
 ]
 
 /** The same top bar on every screen; there is no sidebar (spec 4.3). */

@@ -10,6 +10,7 @@ export function PipelinePage() {
     <>
       <PageHeader
         title="Pipeline"
+        centered
         subtitle="Drag a card to change its stage or its place in a column"
         aside={data && <BoardStats totals={data.board} />}
       />

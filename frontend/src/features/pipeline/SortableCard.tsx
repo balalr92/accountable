@@ -23,7 +23,7 @@ export function SortableCard({ card, stage, compact, justDragged }: Props) {
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`${styles.item} ${isDragging ? styles.placeholder : ''}`}
+      className={`${styles.item} ${compact ? styles.compact : ''} ${isDragging ? styles.placeholder : ''}`}
       data-testid={`card-${card.id}`}
       aria-label={`${card.name}, ${stage}`}
       {...attributes}

@@ -10,3 +10,6 @@
   align-items: center;
   gap: 10px;
 }
+.centered {
+  align-items: center;
+}
