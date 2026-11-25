@@ -1,0 +1,25 @@
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+}
+.size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.size select {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--sea-mist);
+  border-radius: var(--radius-control);
+  background: #fff;
+}
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

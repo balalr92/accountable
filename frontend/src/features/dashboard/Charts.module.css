@@ -1,0 +1,37 @@
+.funnel {
+  position: relative;
+}
+.piece {
+  cursor: pointer;
+}
+.piece:hover path,
+.piece:focus-visible path {
+  opacity: 0.85;
+}
+.piece:focus-visible {
+  outline: none;
+}
+.piece:focus-visible path {
+  stroke: var(--cerulean);
+  stroke-width: 2;
+}
+.tip,
+.chartTip {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-lift);
+  font-size: 12px;
+}
+.tip {
+  position: absolute;
+  left: 58%;
+  z-index: 5;
+  pointer-events: none;
+}
+.revenue {
+  margin-left: -8px;
+}

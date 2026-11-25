@@ -1,0 +1,60 @@
+.form {
+  display: grid;
+  gap: 16px;
+}
+.field {
+  display: grid;
+  gap: 6px;
+}
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.control {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--sea-mist);
+  border-radius: var(--radius-control);
+  background: #fff;
+}
+textarea.control {
+  height: auto;
+  padding: 8px 12px;
+  resize: vertical;
+}
+.control[aria-invalid='true'] {
+  border-color: var(--raspberry);
+}
+.hint {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.notice {
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: var(--raspberry-tint);
+  color: var(--raspberry-ink);
+  font-size: 13px;
+}
+.marked {
+  border-color: var(--marigold);
+  background: #fffaf0;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}

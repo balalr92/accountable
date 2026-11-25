@@ -1,0 +1,68 @@
+.wrap {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th {
+  padding: 12px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.table td {
+  padding: 0 12px;
+  height: 52px;
+  border-top: 1px solid var(--line);
+}
+.right {
+  text-align: right !important;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+}
+.sortButton:hover {
+  color: var(--ink);
+}
+[aria-sort] .sortButton {
+  color: var(--ink);
+}
+.row {
+  cursor: pointer;
+}
+.row:hover {
+  background: var(--page);
+}
+.actionsHead,
+.actionsCell {
+  width: 1%;
+  white-space: nowrap;
+}
+.actions {
+  display: inline-flex;
+  gap: 2px;
+  opacity: 0;
+}
+.row:hover .actions,
+.row:focus-within .actions {
+  opacity: 1;
+}
+.actions button {
+  padding: 0 8px;
+}

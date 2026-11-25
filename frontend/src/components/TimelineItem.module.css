@@ -1,0 +1,96 @@
+.item {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.item:first-child {
+  border-top: 0;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--page);
+  color: var(--ink-2);
+}
+.stageIcon {
+  background: var(--midnight);
+  color: #fff;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+}
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.when {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.dealLink {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--page);
+  color: var(--cerulean);
+  font-size: 12px;
+  font-weight: 600;
+}
+.actions {
+  display: inline-flex;
+  opacity: 0;
+}
+.item:hover .actions,
+.item:focus-within .actions {
+  opacity: 1;
+}
+.actions button {
+  height: 28px;
+  padding: 0 7px;
+}
+.stageText {
+  color: var(--ink-3);
+}
+.follow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.overdue {
+  color: var(--raspberry-ink);
+  font-weight: 600;
+}
+.edit {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+.edit textarea,
+.edit input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--sea-mist);
+  border-radius: var(--radius-control);
+}
+.followLabel {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.editActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

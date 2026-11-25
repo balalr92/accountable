@@ -1,0 +1,12 @@
+.row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 18px;
+}
+.aside {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

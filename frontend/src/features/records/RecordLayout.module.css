@@ -1,0 +1,22 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 12px;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.back:hover {
+  color: var(--ink);
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.main,
+.side {
+  display: grid;
+  gap: 16px;
+}

@@ -1,0 +1,16 @@
+.item {
+  margin-bottom: 8px;
+  border-radius: 10px;
+  cursor: grab;
+  touch-action: none;
+}
+.item:active {
+  cursor: grabbing;
+}
+.placeholder {
+  border: 2px dashed var(--sea-green);
+  background: rgba(6, 214, 160, 0.06);
+}
+.hidden {
+  visibility: hidden;
+}

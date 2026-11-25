@@ -1,0 +1,17 @@
+.title {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 18px;
+}
+.greeting {
+  font: 22px var(--serif);
+  color: var(--ink-2);
+}
+.row {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}

@@ -1,0 +1,35 @@
+.panel {
+  padding: 20px 22px;
+}
+.list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.list li:first-child .row {
+  border-top: 0;
+}
+.name {
+  font-weight: 600;
+}
+.value {
+  text-align: right;
+}
+.meta {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.late {
+  color: var(--raspberry-ink);
+}

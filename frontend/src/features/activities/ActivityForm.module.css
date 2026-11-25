@@ -1,0 +1,35 @@
+.panel {
+  display: grid;
+  gap: 14px;
+  padding: 20px 22px;
+}
+.types {
+  display: flex;
+  gap: 6px;
+}
+.type {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--page);
+  color: var(--ink-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+.type input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+.type:has(input:focus-visible) {
+  outline: 2px solid var(--cerulean);
+  outline-offset: 2px;
+}
+.on {
+  background: var(--midnight);
+  color: #fff;
+}

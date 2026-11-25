@@ -1,0 +1,50 @@
+.dim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(7, 59, 76, 0.32);
+}
+.panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  width: 480px;
+  max-width: 100vw;
+  background: var(--panel);
+  box-shadow: var(--shadow-lift);
+  animation: slide-in 160ms ease-out;
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(32px);
+    opacity: 0;
+  }
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 12px;
+}
+.close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink-2);
+}
+.close:hover {
+  background: var(--page);
+}
+.body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 24px 24px;
+}
