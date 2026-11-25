@@ -197,7 +197,7 @@ A client can't create `stage_change` activities. Only the server writes them (R-
 | `GET /api/pipeline`             | every stage with `count`, `total_value`, `expected_revenue` and its cards; also board totals for open deals |
 | `POST /api/deals/{id}/move`     | body `{stage, before_id?, after_id?, close_date?}`; changes stage (R-02, R-03, R-08) and position (R-19) in one transaction, and returns the updated deal plus the new totals for each column and the board. `close_date` is required, and must be today or later, when moving from Won or Lost to an open stage (R-28); otherwise 422 |
 
-- **R-21** Open columns return all their cards. Won and Lost return the 50 with the latest close dates, plus their full count and totals, and the column shows a "View all in Deals" link. That keeps the board quick with thousands of closed deals.
+- **R-21** Open columns return all their cards. Won and Lost return their first 50 cards, plus their full count and totals, and the column shows a "View all in Deals" link. Won and Lost are ordered by `position` like every other column (R-19), so a card dropped there stays at the top; the sample data sets their positions by close date, newest first. That keeps the board quick with thousands of closed deals.
 - A card has the deal's id, name, organization name, value, probability, close date and `is_late`.
 
 ### 3.5 Dashboard
@@ -264,7 +264,7 @@ These come from the brand skill and are CSS custom properties in `frontend/src/s
 }
 ```
 
-- **Fonts**: Instrument Sans for headings and body, JetBrains Mono for every number, amount, date and id (tabular figures), and Instrument Serif only for the dashboard greeting line. They load from Google Fonts with `display=swap`.
+- **Fonts**: Instrument Sans for headings and body, JetBrains Mono for every number, amount, date and id (tabular figures), and Instrument Serif only for the dashboard greeting line. They're bundled with the app (Fontsource packages, `font-display: swap`), so they work with no internet.
 - **Type scale**: 28/600 for page titles, 18/600 for panel titles, 14/400 for body and table text, 12/500 uppercase with 0.04em tracking for column headings and KPI labels, and 32/500 JetBrains Mono for KPI figures.
 - **Panels**: white, `--radius-panel`, `--shadow-panel` and no border. Never a coloured edge on one side, and never a rule across the top of the page.
 - **Buttons**: primary is Sea Green with Midnight text, secondary is white with Midnight text, and danger is Raspberry with white text. All are 36px high.
@@ -302,7 +302,7 @@ Raspberry is kept for alerts: late deals, overdue follow-ups, the delete button 
   +--------------------------------------------------------------------+
 ```
 
-- A white top bar, a rounded panel 16px from the top of the window, holds everything. On the left is the brand mark (a small circle in Sea Green, Marigold and Coral) with the wordmark "Accountable" in Instrument Sans 700. Next come the five sections as tabs with lucide-react line icons. On the right are the search box (on a `--page` background) and the "New deal" button. The current tab is a Midnight pill with white text.
+- A white top bar, a rounded panel 16px from the top of the window, holds everything. On the left is the brand mark (a small circle in Sea Green, Marigold and Coral) with the wordmark "Accountable" in Instrument Sans 700. Next come the five sections as tabs with lucide-react line icons. On the right are the search box (on a `--page` background) and the "New deal" button. Typing in the search box shows a popover with up to 5 matches each from organizations, contacts and deals, and choosing one, or pressing Enter on it, opens that record. It's the only search box on every screen, the pipeline included. The current tab is a Midnight pill with white text.
 - The top bar is the same on every screen. There's no sidebar.
 - Content goes up to 1440px wide with 32px padding, designed for screens 1280px and wider. Below 1180px the tab labels hide and only their icons show, with the names as tooltips.
 - **R-23** Each record has its own URL (`/contacts/42`), and so does each list's search, sort, page and filter (`/deals?q=acme&sort=value&order=desc&page=2`). Refreshing or going back keeps where you were.
@@ -416,7 +416,7 @@ Pipeline          [OPEN PIPELINE $1,240,000] [EXPECTED $431,400] [OPEN DEALS 22]
 - **Board header**: the page title, then three small white stat chips for open pipeline value, expected revenue and the number of open deals, then search and "New deal" on the right.
 - **Open column header**: a dot in the stage colour (4.2), the stage name in 15/700, and a count in a grey pill. Below them is a ring chart, 40px across, that shows the column's expected revenue as a share of its value, in the stage colour on a `--line` track. Beside the ring are the column's total value and "Expected $21k".
 - **Open stage card**: sits on `--page` inside the white column, with a 32px rounded square holding the organization's initials on a pale tint of the stage colour (`#D3ECF4` New, `#FFEFC9` Qualified, `#FDE3DA` Proposal, `#CFDDE2` Negotiation). Next to it are the deal name (two lines at most), the organization, and a row with the value in JetBrains Mono and the close date. A late card has a Raspberry "Late" tag and Raspberry date, with no coloured edge. A deal with no organization shows "-" in the square and "No organization".
-- **Won and Lost panels**: each has a dot, name, count, total value ("Won in total") and a small "+ Add" button. Under that, the cards are compact rows (name and short value) of the 50 latest deals (R-21), and the panel scrolls within half the window's height. A "View all 22 in Deals" link sits at the bottom. Both panels take drops. A card dropped on one goes to the top of its list.
+- **Won and Lost panels**: each has a dot, name, count, total value ("Won in total") and a small "+ Add" button. Under that, the cards are compact rows (name and short value) of the first 50 deals in the column (R-21), and the panel scrolls within half the window's height. A "View all 22 in Deals" link sits at the bottom. Both panels take drops. A card dropped on one goes to the top of its list.
 - While dragged, a card lifts with `--shadow-lift`, and the drop spot shows as a dashed Sea Green placeholder. A compact Won or Lost row turns into a full card while it's being dragged.
 - **R-25** On drop, the card, the column totals and the board totals update straight away. The server call (3.4) then confirms them. If the call fails, the card goes back to where it was and a toast says "Couldn't move the deal. Try again."
 - Dropping a Won or Lost card into an open column opens a small prompt beside the card: "Reopen Fleet tracking? New close date [21 Dec 2026]" with Cancel and Reopen (R-28). Nothing is saved, and the totals don't change, until the user picks Reopen.
@@ -549,9 +549,15 @@ The product owner confirmed these on 2026-11-21:
 - Stage-change entries can't be edited or deleted (R-08).
 - Values are whole dollars, and $0 is allowed (R-17).
 - Possible duplicate contacts and organizations get a warning, and can still be saved (R-27).
-- Won and Lost columns show their 50 latest deals with a link to the rest (R-21).
+- Won and Lost columns show their first 50 deals with a link to the rest (R-21). They're ordered by position like the others, and start with the latest close dates first (changed 2026-11-24, below).
 - The funnel counts the value at a stage or later, by current stage, leaving out Lost (3.5).
 - The dashboard figures, 12-month charts and greeting are as in 4.9. Follow-ups more than 14 days away show only in timelines.
 - The stage colours are as in 4.2, and forms open in a side panel (4.5).
 - The look comes from the mockups. The dashboard follows mockup B with mockup C's funnel, and the pipeline follows mockup C. The whole app uses mockup B's top navigation bar, so there's no sidebar (4.3, 4.8, 4.9).
 - Large data command with an automated speed test (R-29). Rows per page 25, 50 or 100. Phone numbers stored as typed.
+
+Added on 2026-11-24, when the plan was reviewed against this spec:
+
+- Fonts are bundled with the app, so it works with no internet (4.1).
+- Won and Lost are ordered by position like every other column, so a dropped card stays at the top. The sample data starts them with the latest close dates first (R-21, 4.8).
+- The top bar search shows up to 5 matches each from organizations, contacts and deals, and is the only search box in the app (4.3).
