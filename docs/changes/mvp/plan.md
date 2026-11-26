@@ -111,7 +111,7 @@ Everything is new except the docs. Paths are from the repo root. Modules stay sh
 
 | File | Change |
 |---|---|
-| `docs/plan.md` | this file |
+| `docs/changes/mvp/plan.md` | this file |
 | `docs/STATUS.md` | a line per finished phase, and how to install, run, reset and test the app |
 | `docs/spec.md` | the three changes agreed on 2026-11-24 (fonts bundled, Won and Lost order, top bar search): done |
 | `README.md` | not touched: it's the course's guide |

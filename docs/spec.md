@@ -1,8 +1,51 @@
-# Spec: the Accountable MVP
+# Spec: Accountable
 
-This spec turns `docs/intent.md` into requirements and designs that can be built and tested. The intent decides what to build, and this spec decides how. Where they disagree, the intent wins and this spec gets fixed. The stack is in `docs/TECH_STACK.md`.
+This spec describes Accountable as it stands today: what it does, the rules it follows, and how it is built and tested. It is the first document to read, and it is kept up to date as the product changes. The stack is in `docs/TECH_STACK.md`. Each change to the product has its own folder, `docs/changes/<branch name>/`, with its intent and plan. The first, `docs/changes/mvp/`, built everything described here.
 
 Requirements have IDs (R-xx) so tests and status notes can refer to them.
+
+---
+
+## 0. The product
+
+### Problem
+
+A small business keeps track of its customers and sales in spreadsheets, inboxes and people's heads. Nobody can see at a glance which companies we deal with, who our contacts are, what's in the sales pipeline, what happened last with a customer or what needs doing next.
+
+### What Accountable is
+
+A business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for one person, running on their own computer, like a private Salesforce that does the everyday CRM essentials really well. It should feel sharp, modern and professional. It follows Accountable's brand guidelines (the `brand` skill), which take priority over general design guidance, in light mode, for a laptop or desktop screen.
+
+The user is one salesperson at a small B2B services or software firm, using it every day in place of their spreadsheets. Everyday usability comes first.
+
+### Sections
+
+- **Dashboard**, the landing page: revenue won by month, the open pipeline and its expected revenue, a sales funnel, won and lost by month, recent activity, and follow-ups that are coming up or overdue (4.9).
+- **Organizations**: the companies we do business with. Open one to see its contacts and deals.
+- **Contacts**: the people we deal with, leads and customers included, filterable by status. Open one to see their organization and a timeline.
+- **Deals**: the potential sales, with stage, value and close date. A deal still open after its close date stands out.
+- **Pipeline**: deals as cards on a board, one column per stage. Drag a card to change its stage or its place in a column. A deal can be added straight into a column. Totals update as soon as a card moves.
+
+Every table has search, sortable columns, a way to add a record, and edit and delete on each row. Deleting asks first and says what happens to linked records (1.4).
+
+### Records
+
+- **Organization**: name, website, industry and notes. It has many contacts and many deals.
+- **Contact**: name, email, phone, job title, organization and a status (lead, qualified or customer). A lead is a contact with the lead status, so there is no separate list of leads.
+- **Deal**: name, organization, main contact, stage, value in US dollars, probability of close and close date.
+- **Activity**: a note, call or email on a contact or deal, with a description, a date, and optionally a follow-up date and whether it's done. The server also writes stage-change entries (1.3).
+
+### Operating rules
+
+- It runs locally with one documented command that works on Mac, Linux and Windows, and needs no internet connection to use.
+- Every change is kept: it's there after a browser refresh and every time the app starts.
+- One documented command resets the data to the sample data (3.6).
+- It stays fast with thousands of records in each table, so searching, sorting and paging happen on the server.
+- Realistic sample data comes with it, so every screen looks alive on first start (3.6).
+
+### Not in the product yet
+
+Sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data. Several people sharing the data, a record of who did what, and access from other computers are not built either.
 
 ---
 
@@ -535,13 +578,13 @@ End-to-end flows:
 7. Mark a deal won, and see this month's won revenue go up.
 8. No errors in the browser console on any page.
 
-`npm test` runs every layer and fails if any test fails. Then, as the intent asks, a person tries every screen in a real browser before the MVP is called done.
+`npm test` runs every layer and fails if any test fails. Passing tests isn't enough on its own: before a change is called done, a person tries every affected screen in a real browser, the way a salesperson would, with no errors in the console.
 
 ---
 
-## 8. Decisions beyond the intent
+## 8. Decisions
 
-The product owner confirmed these on 2026-11-21:
+Choices the product owner confirmed, with their dates. On 2026-11-21:
 
 - Deals that lose their organization keep working, and need one picked again only when the deal form is saved (R-18).
 - Closing a deal moves a future close date to today (R-03). Reopening a closed deal asks for a new close date (R-28).
@@ -556,7 +599,7 @@ The product owner confirmed these on 2026-11-21:
 - The look comes from the mockups. The dashboard follows mockup B with mockup C's funnel, and the pipeline follows mockup C. The whole app uses mockup B's top navigation bar, so there's no sidebar (4.3, 4.8, 4.9).
 - Large data command with an automated speed test (R-29). Rows per page 25, 50 or 100. Phone numbers stored as typed.
 
-Added on 2026-11-24, when the plan was reviewed against this spec:
+On 2026-11-24:
 
 - Fonts are bundled with the app, so it works with no internet (4.1).
 - Won and Lost are ordered by position like every other column, so a dropped card stays at the top. The sample data starts them with the latest close dates first (R-21, 4.8).
