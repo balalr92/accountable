@@ -10,6 +10,8 @@ Make a separate pass over every change for each of these:
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
 - **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra. Flag any code that spec.md doesn't describe, and any change to behavior that leaves spec.md out of date.
 
+- **Meets STANDARDS.md:** the change follows every standard in `docs/STANDARDS.md`.
+
 ## Important
 
 An Important finding must be fixed before the change merges. A finding is Important if the change breaks behavior that should work, leaks data or breaks a rule in AGENTS.md.
