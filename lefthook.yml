@@ -1,0 +1,37 @@
+# Quick pre-commit gate: format staged files, then lint, types and secrets. No tests.
+pre-commit:
+  commands:
+    1-format-frontend:
+      glob:
+        - "frontend/*.{ts,tsx,js,jsx,mjs,cjs,json,css,html,md}"
+        - "frontend/**/*.{ts,tsx,js,jsx,mjs,cjs,json,css,html,md}"
+      run: npx prettier --write {staged_files}
+      stage_fixed: true
+    2-format-backend:
+      glob:
+        - "backend/*.py"
+        - "backend/**/*.py"
+      run: uv run ruff format {staged_files}
+      stage_fixed: true
+    3-lint-frontend:
+      glob:
+        - "frontend/*.{ts,tsx,js,jsx,mjs,cjs}"
+        - "frontend/**/*.{ts,tsx,js,jsx,mjs,cjs}"
+      run: npm run lint --workspace frontend
+    4-lint-backend:
+      glob:
+        - "backend/*.py"
+        - "backend/**/*.py"
+      run: uv run ruff check backend
+    5-types-frontend:
+      glob:
+        - "frontend/*.{ts,tsx}"
+        - "frontend/**/*.{ts,tsx}"
+      run: npm run typecheck --workspace frontend
+    6-types-backend:
+      glob:
+        - "backend/*.py"
+        - "backend/**/*.py"
+      run: uv run ty check
+    7-secrets:
+      run: gitleaks git . --staged --pre-commit --config .gitleaks.toml --redact --no-banner

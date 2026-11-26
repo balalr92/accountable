@@ -42,3 +42,9 @@ Prerequisites: Node 24 or later, uv, and Google Chrome (for the end-to-end tests
 - Phase 9: the walkthrough by a person in Chrome with DevTools open, the screenshot review with the product owner, and `npm run dev` from a fresh clone (it has been run from this checkout, which has spaces in its path).
 - K10: with the large data set the board has about 575 open cards. In the Vite dev server the board loads in about 1.2 seconds and the first drag frame takes about 0.5 seconds. Every API call stays under 30 ms. Virtualising the columns is the next step if that feels slow, and it needs the product owner's OK first.
 
+
+## Hooks
+
+- `lefthook.yml`: the git pre-commit hook. It formats the staged files (Prettier, `ruff format`) and re-stages them, then runs ESLint, `ruff check`, `tsc`, `ty` and gitleaks on the staged changes. No tests. `npm install` sets it up through the `prepare` script.
+- `.claude/hooks/stop-check.mjs`: when the agent finishes a turn it runs `npm run check:quick` and sends a failure back to the agent. It blocks once (`stop_hook_active` lets the retry stop), so it can't loop.
+- `.claude/hooks/block-env-edit.mjs`: the agent can't edit `.env` or `.env.*` (`.env.example` is allowed). It covers the edit tools, not shell commands such as `sed -i`.
