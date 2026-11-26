@@ -16,7 +16,10 @@ export function TablePager({ page, pageSize, total, onPage, onPageSize }: Props)
     <div className={styles.pager}>
       <label className={styles.size}>
         Rows per page
-        <select value={pageSize} onChange={(event) => onPageSize(Number(event.target.value) as PageSize)}>
+        <select
+          value={pageSize}
+          onChange={(event) => onPageSize(Number(event.target.value) as PageSize)}
+        >
           {PAGE_SIZES.map((size) => (
             <option key={size} value={size}>
               {size}

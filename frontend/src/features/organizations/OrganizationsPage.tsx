@@ -32,7 +32,9 @@ export function OrganizationsPage() {
         onEdit={setEditing}
         onDelete={requestDelete}
       />
-      {editing !== undefined && <OrganizationForm organization={editing} onClose={() => setEditing(undefined)} />}
+      {editing !== undefined && (
+        <OrganizationForm organization={editing} onClose={() => setEditing(undefined)} />
+      )}
       {dialog}
     </>
   )

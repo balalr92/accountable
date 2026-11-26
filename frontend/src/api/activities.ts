@@ -17,11 +17,13 @@ function useWrite<V>(write: (value: V) => Promise<unknown>) {
   return useMutation({ mutationFn: write, onSuccess: () => invalidateAll(client) })
 }
 
-export const useCreateActivity = () => useWrite((body: ActivityBody) => post<Activity>('/activities', body))
+export const useCreateActivity = () =>
+  useWrite((body: ActivityBody) => post<Activity>('/activities', body))
 
 export const useUpdateActivity = () =>
-  useWrite(({ id, body }: { id: number; body: Partial<ActivityBody> & { follow_up_done?: boolean } }) =>
-    patch<Activity>(`/activities/${id}`, body),
+  useWrite(
+    ({ id, body }: { id: number; body: Partial<ActivityBody> & { follow_up_done?: boolean } }) =>
+      patch<Activity>(`/activities/${id}`, body),
   )
 
 export const useDeleteActivity = () => useWrite((id: number) => remove(`/activities/${id}`))

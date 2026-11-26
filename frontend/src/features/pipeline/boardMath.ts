@@ -17,7 +17,8 @@ export function neighbours(ids: number[], index: number): Neighbours {
   return { after_id: ids[index - 1] ?? null, before_id: ids[index + 1] ?? null }
 }
 
-export const expectedRevenue = (value: number, probability: number) => Math.floor((value * probability + 50) / 100)
+export const expectedRevenue = (value: number, probability: number) =>
+  Math.floor((value * probability + 50) / 100)
 
 export function boardTotals(columns: Column[]): Totals {
   return columns
@@ -70,7 +71,9 @@ export function applyMove(
   if (from.stage === toStage) {
     const cards = from.cards.filter((c) => c.id !== cardId)
     cards.splice(Math.min(index, cards.length), 0, card)
-    columns = board.columns.map((column) => (column.stage === toStage ? { ...column, cards } : column))
+    columns = board.columns.map((column) =>
+      column.stage === toStage ? { ...column, cards } : column,
+    )
   } else {
     const moved: Card = {
       ...card,

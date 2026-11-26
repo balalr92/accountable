@@ -42,15 +42,28 @@ export function DealPage() {
                   <span className="num">{formatMoney(deal.expected_revenue)}</span>
                 </Fact>
                 <Fact label="Close date">
-                  <span className="num" style={{ color: deal.is_late ? 'var(--raspberry-ink)' : undefined }}>
+                  <span
+                    className="num"
+                    style={{ color: deal.is_late ? 'var(--raspberry-ink)' : undefined }}
+                  >
                     {deal.is_late && <LateTag />} {formatDate(deal.close_date)}
                   </span>
                 </Fact>
                 <Fact label="Organization">
-                  {deal.organization ? <Link to={`/organizations/${deal.organization.id}`}>{deal.organization.name}</Link> : 'No organization'}
+                  {deal.organization ? (
+                    <Link to={`/organizations/${deal.organization.id}`}>
+                      {deal.organization.name}
+                    </Link>
+                  ) : (
+                    'No organization'
+                  )}
                 </Fact>
                 <Fact label="Main contact">
-                  {deal.contact ? <Link to={`/contacts/${deal.contact.id}`}>{deal.contact.name}</Link> : '-'}
+                  {deal.contact ? (
+                    <Link to={`/contacts/${deal.contact.id}`}>{deal.contact.name}</Link>
+                  ) : (
+                    '-'
+                  )}
                 </Fact>
               </Facts>
             </RecordHeader>

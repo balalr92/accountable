@@ -1,5 +1,6 @@
 """Deals: list, detail, create, update (with the stage rules) and delete."""
 
+from collections.abc import Sequence
 from datetime import date
 
 from sqlalchemy import Connection, and_, case, func, select
@@ -68,7 +69,7 @@ def get_row(conn: Connection, deal_id: int, today: date) -> dict | None:
 
 
 def list_page(
-    conn: Connection, params: ListParams, stages: list[str], late: bool, today: date
+    conn: Connection, params: ListParams, stages: Sequence[str], late: bool, today: date
 ) -> tuple[list[dict], int]:
     wheres = []
     if stages:
@@ -90,7 +91,9 @@ def list_page(
 
 
 def for_organization(conn: Connection, organization_id: int, today: date) -> list[dict]:
-    query = _select(deals.c.organization_id == organization_id).order_by(deals.c.close_date, deals.c.id)
+    query = _select(deals.c.organization_id == organization_id).order_by(
+        deals.c.close_date, deals.c.id
+    )
     return [to_row(dict(r), today) for r in conn.execute(query).mappings()]
 
 
@@ -119,7 +122,9 @@ def create(conn: Connection, values: dict, today: date) -> int:
     return insert_row(conn, deals, row)
 
 
-def update(conn: Connection, deal_id: int, current: dict, merged: dict, changes: dict, today: date) -> None:
+def update(
+    conn: Connection, deal_id: int, current: dict, merged: dict, changes: dict, today: date
+) -> None:
     """Apply a validated partial update; `merged` is current + changes."""
     result = apply_stage_change(
         current["stage"],
@@ -131,7 +136,9 @@ def update(conn: Connection, deal_id: int, current: dict, merged: dict, changes:
         today,
     )
     values = {k: merged[k] for k in changes if k in merged}
-    values.update(stage=merged["stage"], probability=result.probability, close_date=result.close_date)
+    values.update(
+        stage=merged["stage"], probability=result.probability, close_date=result.close_date
+    )
     if result.stage_changed:
         values["position"] = top_position(conn, merged["stage"], exclude_id=deal_id)
         activities_repo.add_stage_change(conn, deal_id, current["stage"], merged["stage"])
@@ -148,4 +155,3 @@ def raw(conn: Connection, deal_id: int) -> dict | None:
 
 def delete_impact(conn: Connection, deal_id: int) -> dict:
     return {"activities": activities_repo.count_for_deal(conn, deal_id)}
-

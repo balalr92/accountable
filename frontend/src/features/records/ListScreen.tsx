@@ -48,7 +48,11 @@ export function ListScreen<T extends { id: number; name: string }>(props: Props<
         title={props.title}
         aside={
           <>
-            <SearchBox value={state.q} placeholder={`Search ${props.nounPlural}`} onSearch={(q) => update({ q })} />
+            <SearchBox
+              value={state.q}
+              placeholder={`Search ${props.nounPlural}`}
+              onSearch={(q) => update({ q })}
+            />
             <Button variant="primary" icon={<Plus size={16} />} onClick={props.onNew}>
               {props.newLabel}
             </Button>
@@ -58,9 +62,13 @@ export function ListScreen<T extends { id: number; name: string }>(props: Props<
       <Panel>
         <div className={styles.toolbar}>
           <div className={styles.filters}>{props.filters}</div>
-          <span className="num sub">{result.data ? rangeText(state.page, state.pageSize, total) : ''}</span>
+          <span className="num sub">
+            {result.data ? rangeText(state.page, state.pageSize, total) : ''}
+          </span>
         </div>
-        {result.isError && <p className={styles.error}>Couldn&apos;t load {props.nounPlural}. Try again.</p>}
+        {result.isError && (
+          <p className={styles.error}>Couldn&apos;t load {props.nounPlural}. Try again.</p>
+        )}
         <DataTable
           columns={props.columns}
           rows={result.data?.items}

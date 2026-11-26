@@ -13,7 +13,9 @@ export function OrganizationPage() {
   const navigate = useNavigate()
   const { data: organization, isPending, isError } = organizations.useDetail(id)
   const [editing, setEditing] = useState(false)
-  const { requestDelete, dialog } = useDeleteRecord('organization', organizations, () => navigate('/organizations'))
+  const { requestDelete, dialog } = useDeleteRecord('organization', organizations, () =>
+    navigate('/organizations'),
+  )
 
   return (
     <>
@@ -54,7 +56,9 @@ export function OrganizationPage() {
         main={organization && <DealsPanel deals={organization.deals} />}
         side={organization && <ContactsPanel contacts={organization.contacts} />}
       />
-      {editing && organization && <OrganizationForm organization={organization} onClose={() => setEditing(false)} />}
+      {editing && organization && (
+        <OrganizationForm organization={organization} onClose={() => setEditing(false)} />
+      )}
       {dialog}
     </>
   )

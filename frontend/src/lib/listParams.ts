@@ -1,6 +1,6 @@
 /** A list's search, sort, page and filters live in the URL (R-23). */
 
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 export const PAGE_SIZES = [25, 50, 100] as const
@@ -33,18 +33,21 @@ export type ListPatch = Partial<Omit<ListState, 'filters'>> & { filters?: Record
 /** Writes a patch into the params; changing search, size or filters goes back to page 1. */
 export function writeListState(current: URLSearchParams, patch: ListPatch): URLSearchParams {
   const next = new URLSearchParams(current)
-  const resetsPage = patch.q !== undefined || patch.pageSize !== undefined || patch.filters !== undefined
+  const resetsPage =
+    patch.q !== undefined || patch.pageSize !== undefined || patch.filters !== undefined
   if (patch.q !== undefined) setOrDelete(next, 'q', patch.q)
   if ('sort' in patch) {
     setOrDelete(next, 'sort', patch.sort ?? '')
     setOrDelete(next, 'order', patch.sort && patch.order === 'desc' ? 'desc' : '')
   }
-  if (patch.pageSize !== undefined) setOrDelete(next, 'page_size', patch.pageSize === 25 ? '' : String(patch.pageSize))
+  if (patch.pageSize !== undefined)
+    setOrDelete(next, 'page_size', patch.pageSize === 25 ? '' : String(patch.pageSize))
   for (const [key, values] of Object.entries(patch.filters ?? {})) {
     next.delete(key)
     values.forEach((value) => next.append(key, value))
   }
-  if (patch.page !== undefined) setOrDelete(next, 'page', patch.page === 1 ? '' : String(patch.page))
+  if (patch.page !== undefined)
+    setOrDelete(next, 'page', patch.page === 1 ? '' : String(patch.page))
   else if (resetsPage) next.delete('page')
   return next
 }
@@ -64,9 +67,21 @@ export function nextSort(state: Pick<ListState, 'sort' | 'order'>, column: strin
 export function useListState(filterKeys: string[] = []) {
   const [params, setParams] = useSearchParams()
   const keyList = filterKeys.join(',')
-  const state = useMemo(() => readListState(params, keyList ? keyList.split(',') : []), [params, keyList])
+  const state = useMemo(
+    () => readListState(params, keyList ? keyList.split(',') : []),
+    [params, keyList],
+  )
+  // react-router's functional setter reads the params of the render it came from, so a caller
+  // that is a render behind (the debounced search) would undo a newer change such as a sort.
+  const latest = useRef(params)
+  useEffect(() => {
+    latest.current = params
+  }, [params])
   const update = useCallback(
-    (patch: ListPatch) => setParams((current) => writeListState(current, patch)),
+    (patch: ListPatch) => {
+      latest.current = writeListState(latest.current, patch)
+      setParams(latest.current)
+    },
     [setParams],
   )
   return { state, update }

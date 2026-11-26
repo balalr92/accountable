@@ -34,12 +34,20 @@ export function RevenuePanel({ data }: { data: Dashboard }) {
         <h2 className={styles.title}>Revenue won</h2>
         <div className={styles.sub}>Last 12 months</div>
         <div className={styles.total}>
-          <span className={`num ${styles.totalNumber}`} data-testid="revenue-12m" data-value={kpis.revenue_won_12m}>
+          <span
+            className={`num ${styles.totalNumber}`}
+            data-testid="revenue-12m"
+            data-value={kpis.revenue_won_12m}
+          >
             {formatMoney(kpis.revenue_won_12m)}
           </span>
           <Badge data={data} />
         </div>
-        <span className="sr-only" data-testid="revenue-this-month" data-value={kpis.revenue_won_this_month}>
+        <span
+          className="sr-only"
+          data-testid="revenue-this-month"
+          data-value={kpis.revenue_won_this_month}
+        >
           Revenue won this month {formatMoney(kpis.revenue_won_this_month)}
         </span>
         <RevenueChart months={data.monthly} />

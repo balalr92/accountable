@@ -35,10 +35,33 @@ export function WonLostChart({ months }: { months: Month[] }) {
             fontSize={11}
             fontFamily="var(--mono)"
           />
-          <YAxis ticks={ticks} domain={[0, top]} allowDecimals={false} tickLine={false} axisLine={false} stroke="#6E8A94" fontSize={11} fontFamily="var(--mono)" />
+          <YAxis
+            ticks={ticks}
+            domain={[0, top]}
+            allowDecimals={false}
+            tickLine={false}
+            axisLine={false}
+            stroke="#6E8A94"
+            fontSize={11}
+            fontFamily="var(--mono)"
+          />
           <Tooltip content={<Tip />} cursor={{ fill: 'rgba(7,59,76,.05)' }} />
-          <Bar dataKey="deals_won" name="Won" isAnimationActive={false} fill="#06D6A0" radius={[4, 4, 0, 0]} maxBarSize={12} />
-          <Bar dataKey="deals_lost" name="Lost" isAnimationActive={false} fill="#CDD8DB" radius={[4, 4, 0, 0]} maxBarSize={12} />
+          <Bar
+            dataKey="deals_won"
+            name="Won"
+            isAnimationActive={false}
+            fill="#06D6A0"
+            radius={[4, 4, 0, 0]}
+            maxBarSize={12}
+          />
+          <Bar
+            dataKey="deals_lost"
+            name="Lost"
+            isAnimationActive={false}
+            fill="#CDD8DB"
+            radius={[4, 4, 0, 0]}
+            maxBarSize={12}
+          />
         </BarChart>
       </ResponsiveContainer>
     </div>

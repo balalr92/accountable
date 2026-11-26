@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { useCreateActivity } from '../../api/activities'
@@ -36,15 +36,15 @@ export function ActivityForm({ target }: Props) {
   const {
     register,
     handleSubmit,
+    control,
     reset,
     setError,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: { type: 'note', description: '', date: today(), follow_up_date: '' },
   })
-  const type = watch('type')
+  const type = useWatch({ control, name: 'type' })
 
   async function save(values: Values) {
     try {
@@ -68,7 +68,10 @@ export function ActivityForm({ target }: Props) {
       <form className={form.form} onSubmit={handleSubmit(save)} noValidate>
         <div className={styles.types} role="radiogroup" aria-label="Type">
           {TYPES.map((option) => (
-            <label key={option.value} className={`${styles.type} ${type === option.value ? styles.on : ''}`}>
+            <label
+              key={option.value}
+              className={`${styles.type} ${type === option.value ? styles.on : ''}`}
+            >
               <input type="radio" value={option.value} {...register('type')} />
               {option.label}
             </label>
@@ -99,7 +102,12 @@ export function ActivityForm({ target }: Props) {
             <label className={form.label} htmlFor="activity-follow">
               Follow up (optional)
             </label>
-            <input id="activity-follow" type="date" className={form.control} {...register('follow_up_date')} />
+            <input
+              id="activity-follow"
+              type="date"
+              className={form.control}
+              {...register('follow_up_date')}
+            />
           </div>
         </div>
         <div className={form.actions}>

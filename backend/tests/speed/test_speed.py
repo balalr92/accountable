@@ -14,7 +14,14 @@ from accountable.seed.loader import load
 pytestmark = pytest.mark.slow
 LIMIT_SECONDS = 0.3
 SORTS = {
-    "/api/organizations": ["name", "industry", "contact_count", "deal_count", "open_value", "created_at"],
+    "/api/organizations": [
+        "name",
+        "industry",
+        "contact_count",
+        "deal_count",
+        "open_value",
+        "created_at",
+    ],
     "/api/contacts": ["name", "email", "organization", "status", "created_at"],
     "/api/deals": ["name", "organization", "stage", "value", "probability", "close_date"],
 }

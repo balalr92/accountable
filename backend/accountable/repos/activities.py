@@ -80,4 +80,3 @@ def count_for_contact(conn: Connection, contact_id: int) -> int:
 
 def count_for_deal(conn: Connection, deal_id: int) -> int:
     return count_where(conn, activities, activities.c.deal_id == deal_id)
-

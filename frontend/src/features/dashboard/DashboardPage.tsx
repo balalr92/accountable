@@ -46,7 +46,10 @@ export function DashboardPage() {
                 <div className={panels.legend}>
                   <span className={panels.swatch} style={{ background: 'var(--sea-green)' }} />
                   Won
-                  <span className={panels.swatch} style={{ background: 'var(--sea-mist)', marginLeft: 10 }} />
+                  <span
+                    className={panels.swatch}
+                    style={{ background: 'var(--sea-mist)', marginLeft: 10 }}
+                  />
                   Lost
                 </div>
               </div>

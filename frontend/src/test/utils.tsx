@@ -28,7 +28,8 @@ export function mockApi(handlers: Record<string, Handler | unknown>) {
       }
       calls.push(call)
       const handler = handlers[`${call.method} ${call.path}`]
-      if (handler === undefined) return jsonResponse(404, { detail: `no mock for ${call.method} ${call.path}` })
+      if (handler === undefined)
+        return jsonResponse(404, { detail: `no mock for ${call.method} ${call.path}` })
       const result = typeof handler === 'function' ? (handler as Handler)(call) : handler
       if (result instanceof Response) return result
       return jsonResponse(200, result)
@@ -45,7 +46,9 @@ export function page<T>(items: T[]) {
 }
 
 export function renderWithProviders(ui: ReactElement, route = '/') {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  })
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>

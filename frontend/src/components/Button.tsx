@@ -12,7 +12,14 @@ interface Props extends ComponentProps<'button'> {
   icon?: ReactNode
 }
 
-export function Button({ variant = 'secondary', icon, children, className = '', type = 'button', ...props }: Props) {
+export function Button({
+  variant = 'secondary',
+  icon,
+  children,
+  className = '',
+  type = 'button',
+  ...props
+}: Props) {
   return (
     <button type={type} className={`${buttonClass(variant)} ${className}`} {...props}>
       {icon}

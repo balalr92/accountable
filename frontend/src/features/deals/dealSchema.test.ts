@@ -11,7 +11,8 @@ const values: DealValues = {
   probability: '40',
   close_date: '2026-12-12',
 }
-const schema = (originalStage: 'Won' | 'Proposal' | null = null) => makeDealSchema({ originalStage, today: TODAY })
+const schema = (originalStage: 'Won' | 'Proposal' | null = null) =>
+  makeDealSchema({ originalStage, today: TODAY })
 
 function errorFields(input: object, originalStage: 'Won' | 'Proposal' | null = null): string[] {
   const result = schema(originalStage).safeParse(input)
@@ -22,7 +23,13 @@ describe('dealSchema', () => {
   it('accepts a complete deal', () => expect(errorFields(values)).toEqual([]))
   it('accepts a value of 0', () => expect(errorFields({ ...values, value: 0 })).toEqual([]))
   it('needs a name, organization, value and close date', () => {
-    const fields = errorFields({ ...values, name: '', organization: null, value: null, close_date: '' })
+    const fields = errorFields({
+      ...values,
+      name: '',
+      organization: null,
+      value: null,
+      close_date: '',
+    })
     expect(fields.sort()).toEqual(['close_date', 'name', 'organization', 'value'])
   })
   it('rejects a negative value and decimals', () => {

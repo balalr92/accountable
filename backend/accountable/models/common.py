@@ -4,7 +4,14 @@ from typing import Annotated, Generic, Literal, TypeVar
 
 from fastapi import Query
 from accountable.rules.stages import RuleViolation
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, ValidationError
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    ValidationError,
+)
 
 T = TypeVar("T")
 

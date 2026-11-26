@@ -29,7 +29,14 @@ export function NewDealProvider({ children }: { children: ReactNode }) {
   return (
     <NewDealContext.Provider value={api}>
       {children}
-      {open && <DealForm key={open.deal?.id ?? 'new'} deal={open.deal} stage={open.stage} onClose={() => setOpen(null)} />}
+      {open && (
+        <DealForm
+          key={open.deal?.id ?? 'new'}
+          deal={open.deal}
+          stage={open.stage}
+          onClose={() => setOpen(null)}
+        />
+      )}
     </NewDealContext.Provider>
   )
 }

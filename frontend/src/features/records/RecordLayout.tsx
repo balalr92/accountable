@@ -31,7 +31,15 @@ export function RecordLayout({ back, header, main, side }: Props) {
   )
 }
 
-export function RecordStatus({ loading, error, label }: { loading: boolean; error: boolean; label: string }) {
+export function RecordStatus({
+  loading,
+  error,
+  label,
+}: {
+  loading: boolean
+  error: boolean
+  label: string
+}) {
   if (loading) return <p className="sub">Loading...</p>
   if (error) return <EmptyState message={`${label} not found. ${messages.loadFailed}`} />
   return null

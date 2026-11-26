@@ -13,13 +13,21 @@ interface Row {
 const helper = createColumnHelper<AppFeatures, Row>()
 const columns = helper.columns([helper.accessor('name', { id: 'name', header: 'Name' })])
 
-function Harness({ rows, loading = false, search = '', onClear = () => {} }: {
+function Harness({
+  rows,
+  loading = false,
+  search = '',
+  onClear = () => {},
+}: {
   rows: Row[] | undefined
   loading?: boolean
   search?: string
   onClear?: () => void
 }) {
-  const [sort, setSort] = useState<{ sort: string | null; order: 'asc' | 'desc' }>({ sort: null, order: 'asc' })
+  const [sort, setSort] = useState<{ sort: string | null; order: 'asc' | 'desc' }>({
+    sort: null,
+    order: 'asc',
+  })
   return (
     <DataTable
       columns={columns}

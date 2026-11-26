@@ -33,7 +33,13 @@ export function funnelShape(rows: FunnelRow[]): FunnelSlice[] {
 }
 
 /** SVG path of one piece, centred on `cx`, with its top edge at `y`. */
-export function slicePath(slice: Pick<FunnelSlice, 'top' | 'bottom'>, maxWidth: number, cx: number, y: number, height: number): string {
+export function slicePath(
+  slice: Pick<FunnelSlice, 'top' | 'bottom'>,
+  maxWidth: number,
+  cx: number,
+  y: number,
+  height: number,
+): string {
   const top = slice.top * maxWidth
   const bottom = slice.bottom * maxWidth
   return `M${cx - top / 2} ${y} L${cx + top / 2} ${y} L${cx + bottom / 2} ${y + height} L${cx - bottom / 2} ${y + height} Z`

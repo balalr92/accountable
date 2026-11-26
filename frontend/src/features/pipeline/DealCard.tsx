@@ -25,8 +25,14 @@ interface Props {
 /** A full deal card for the open columns (spec 4.8). */
 export const DealCard = memo(function DealCard({ card, stage, lifted = false }: Props) {
   return (
-    <div className={`${styles.deal} ${card.is_late ? styles.late : ''} ${lifted ? styles.lifted : ''}`}>
-      <div className={styles.avatar} style={{ background: stageInfo(stage).tint }} aria-hidden="true">
+    <div
+      className={`${styles.deal} ${card.is_late ? styles.late : ''} ${lifted ? styles.lifted : ''}`}
+    >
+      <div
+        className={styles.avatar}
+        style={{ background: stageInfo(stage).tint }}
+        aria-hidden="true"
+      >
         {initials(card.organization_name)}
       </div>
       <div className={styles.body}>

@@ -1,6 +1,6 @@
 import { useQueries } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
-import { useEffect, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { contacts } from '../api/contacts'
 import { deals } from '../api/deals'
@@ -20,6 +20,7 @@ const SIZE = 25 // the smallest page the API serves; only the first 5 are shown
 
 /** The top bar's search: up to 5 matches each from organizations, contacts and deals (K2). */
 export function GlobalSearch() {
+  const resultsId = useId()
   const [text, setText] = useState('')
   const [term, setTerm] = useState('')
   const [open, setOpen] = useState(false)
@@ -34,21 +35,45 @@ export function GlobalSearch() {
   const enabled = term.length > 0
   const [orgs, people, allDeals] = useQueries({
     queries: [
-      { queryKey: ['organizations', 'search', term], queryFn: () => organizations.list({ q: term, sort: 'name', page_size: SIZE }), enabled },
-      { queryKey: ['contacts', 'search', term], queryFn: () => contacts.list({ q: term, sort: 'name', page_size: SIZE }), enabled },
-      { queryKey: ['deals', 'search', term], queryFn: () => deals.list({ q: term, sort: 'name', page_size: SIZE }), enabled },
+      {
+        queryKey: ['organizations', 'search', term],
+        queryFn: () => organizations.list({ q: term, sort: 'name', page_size: SIZE }),
+        enabled,
+      },
+      {
+        queryKey: ['contacts', 'search', term],
+        queryFn: () => contacts.list({ q: term, sort: 'name', page_size: SIZE }),
+        enabled,
+      },
+      {
+        queryKey: ['deals', 'search', term],
+        queryFn: () => deals.list({ q: term, sort: 'name', page_size: SIZE }),
+        enabled,
+      },
     ],
   })
 
   const hits: Hit[] = [
     ...(orgs.data?.items.slice(0, PER_GROUP) ?? []).map((o) => ({
-      key: `o${o.id}`, group: 'Organizations', label: o.name, detail: o.industry, to: `/organizations/${o.id}`,
+      key: `o${o.id}`,
+      group: 'Organizations',
+      label: o.name,
+      detail: o.industry,
+      to: `/organizations/${o.id}`,
     })),
     ...(people.data?.items.slice(0, PER_GROUP) ?? []).map((c) => ({
-      key: `c${c.id}`, group: 'Contacts', label: c.name, detail: c.organization_name, to: `/contacts/${c.id}`,
+      key: `c${c.id}`,
+      group: 'Contacts',
+      label: c.name,
+      detail: c.organization_name,
+      to: `/contacts/${c.id}`,
     })),
     ...(allDeals.data?.items.slice(0, PER_GROUP) ?? []).map((d) => ({
-      key: `d${d.id}`, group: 'Deals', label: d.name, detail: d.organization_name, to: `/deals/${d.id}`,
+      key: `d${d.id}`,
+      group: 'Deals',
+      label: d.name,
+      detail: d.organization_name,
+      to: `/deals/${d.id}`,
     })),
   ]
   const pending = enabled && (orgs.isFetching || people.isFetching || allDeals.isFetching)
@@ -89,6 +114,7 @@ export function GlobalSearch() {
           type="search"
           role="combobox"
           aria-expanded={open && enabled}
+          aria-controls={resultsId}
           aria-label="Search everything"
           placeholder="Search"
           value={text}
@@ -103,10 +129,12 @@ export function GlobalSearch() {
         />
       </label>
       {open && enabled && (
-        <div className={styles.popover} role="listbox" aria-label="Search results">
+        <div id={resultsId} className={styles.popover} role="listbox" aria-label="Search results">
           {hits.map((hit, index) => (
             <div key={hit.key}>
-              {(index === 0 || hits[index - 1].group !== hit.group) && <div className={`label ${styles.group}`}>{hit.group}</div>}
+              {(index === 0 || hits[index - 1].group !== hit.group) && (
+                <div className={`label ${styles.group}`}>{hit.group}</div>
+              )}
               <button
                 type="button"
                 role="option"
@@ -120,7 +148,9 @@ export function GlobalSearch() {
               </button>
             </div>
           ))}
-          {hits.length === 0 && <p className={styles.none}>{pending ? 'Searching...' : `No matches for "${term}"`}</p>}
+          {hits.length === 0 && (
+            <p className={styles.none}>{pending ? 'Searching...' : `No matches for "${term}"`}</p>
+          )}
         </div>
       )}
     </div>

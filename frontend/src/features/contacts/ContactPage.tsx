@@ -15,7 +15,9 @@ export function ContactPage() {
   const navigate = useNavigate()
   const { data: contact, isPending, isError } = contacts.useDetail(id)
   const [editing, setEditing] = useState(false)
-  const { requestDelete, dialog } = useDeleteRecord('contact', contacts, () => navigate('/contacts'))
+  const { requestDelete, dialog } = useDeleteRecord('contact', contacts, () =>
+    navigate('/contacts'),
+  )
 
   return (
     <>
@@ -33,9 +35,17 @@ export function ContactPage() {
               <Facts>
                 <Fact label="Job title">{contact.job_title ?? '-'}</Fact>
                 <Fact label="Organization">
-                  {contact.organization ? <Link to={`/organizations/${contact.organization.id}`}>{contact.organization.name}</Link> : '-'}
+                  {contact.organization ? (
+                    <Link to={`/organizations/${contact.organization.id}`}>
+                      {contact.organization.name}
+                    </Link>
+                  ) : (
+                    '-'
+                  )}
                 </Fact>
-                <Fact label="Email">{contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : '-'}</Fact>
+                <Fact label="Email">
+                  {contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : '-'}
+                </Fact>
                 <Fact label="Phone">
                   <span className="num">{contact.phone ?? '-'}</span>
                 </Fact>

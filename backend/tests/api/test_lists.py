@@ -19,8 +19,12 @@ def names(page) -> list[str]:
 def populated(client):
     org = make_org(client, name="Northwind Logistics", industry="Transport", website="northwind.io")
     contact = make_contact(
-        client, name="Dana Whitfield", email="dana@nw.com", phone="+1 415 555 0134",
-        job_title="Head of Operations", organization_id=org["id"],
+        client,
+        name="Dana Whitfield",
+        email="dana@nw.com",
+        phone="+1 415 555 0134",
+        job_title="Head of Operations",
+        organization_id=org["id"],
     )
     make_deal(client, org["id"], name="Fleet tracking", contact_id=contact["id"])
     return client
@@ -29,11 +33,17 @@ def populated(client):
 @pytest.mark.parametrize(
     ("path", "term"),
     [
-        ("/api/organizations", "northwind"), ("/api/organizations", "TRANSPORT"), 
+        ("/api/organizations", "northwind"),
+        ("/api/organizations", "TRANSPORT"),
         ("/api/organizations", "northwind.io"),
-        ("/api/contacts", "dana"), ("/api/contacts", "DANA@NW"), ("/api/contacts", "415 555"),
-        ("/api/contacts", "head of"), ("/api/contacts", "northwind log"),
-        ("/api/deals", "fleet"), ("/api/deals", "NORTHWIND"), ("/api/deals", "whitfield"),
+        ("/api/contacts", "dana"),
+        ("/api/contacts", "DANA@NW"),
+        ("/api/contacts", "415 555"),
+        ("/api/contacts", "head of"),
+        ("/api/contacts", "northwind log"),
+        ("/api/deals", "fleet"),
+        ("/api/deals", "NORTHWIND"),
+        ("/api/deals", "whitfield"),
     ],
 )
 def test_search_matches_each_listed_field_ignoring_case(populated, path, term):
@@ -73,8 +83,16 @@ def test_unknown_sort_column_is_422(client, path, _sorts):
 def test_sort_by_name_both_ways_is_case_insensitive(client):
     for name in ("beta", "Alpha", "gamma"):
         make_org(client, name=name)
-    assert names(get(client, "/api/organizations", sort="name", order="asc")) == ["Alpha", "beta", "gamma"]
-    assert names(get(client, "/api/organizations", sort="name", order="desc")) == ["gamma", "beta", "Alpha"]
+    assert names(get(client, "/api/organizations", sort="name", order="asc")) == [
+        "Alpha",
+        "beta",
+        "gamma",
+    ]
+    assert names(get(client, "/api/organizations", sort="name", order="desc")) == [
+        "gamma",
+        "beta",
+        "Alpha",
+    ]
 
 
 def test_sort_deals_by_stage_follows_the_workflow(client):
@@ -90,8 +108,14 @@ def test_sort_organizations_by_counts_and_open_value(client):
     make_contact(client, organization_id=busy["id"])
     make_contact(client, organization_id=busy["id"])
     make_deal(client, busy["id"], value=5_000)
-    assert names(get(client, "/api/organizations", sort="contact_count", order="desc")) == ["Busy", "Quiet"]
-    assert names(get(client, "/api/organizations", sort="open_value", order="desc")) == ["Busy", "Quiet"]
+    assert names(get(client, "/api/organizations", sort="contact_count", order="desc")) == [
+        "Busy",
+        "Quiet",
+    ]
+    assert names(get(client, "/api/organizations", sort="open_value", order="desc")) == [
+        "Busy",
+        "Quiet",
+    ]
     assert quiet["id"]
 
 

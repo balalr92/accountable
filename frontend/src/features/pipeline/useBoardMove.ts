@@ -26,7 +26,8 @@ export function useBoardMove() {
     onMutate: async ({ id, request, index }) => {
       await client.cancelQueries({ queryKey: KEY })
       const previous = client.getQueryData<Board>(KEY)
-      if (previous) client.setQueryData(KEY, applyMove(previous, id, request.stage, index, request.close_date))
+      if (previous)
+        client.setQueryData(KEY, applyMove(previous, id, request.stage, index, request.close_date))
       return { previous }
     },
     onError: (_error, _move, context) => {

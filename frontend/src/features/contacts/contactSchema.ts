@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import type { ContactBody } from '../../api/contacts'
+import type { Contact } from '../../api/types'
 import { messages } from '../../lib/messages'
+import { optionFor } from '../records/optionFor'
 
 const optionSchema = z.object({ id: z.number(), label: z.string(), hint: z.string().nullish() })
 
@@ -25,6 +27,17 @@ export const contactSchema = z
   })
 
 export type ContactValues = z.infer<typeof contactSchema>
+
+export function contactDefaults(contact: Contact | null): ContactValues {
+  return {
+    name: contact?.name ?? '',
+    email: contact?.email ?? '',
+    phone: contact?.phone ?? '',
+    job_title: contact?.job_title ?? '',
+    organization: optionFor(contact?.organization_id, contact?.organization_name),
+    status: contact?.status ?? 'lead',
+  }
+}
 
 const orNull = (text: string) => (text === '' ? null : text)
 

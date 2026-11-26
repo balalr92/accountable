@@ -39,7 +39,12 @@ def make_deal(client, organization_id=None, **fields):
 
 
 def make_activity(client, **fields):
-    body = {"type": "note", "description": "Spoke briefly", "occurred_at": NOON.isoformat(), **fields}
+    body = {
+        "type": "note",
+        "description": "Spoke briefly",
+        "occurred_at": NOON.isoformat(),
+        **fields,
+    }
     return _ok(client.post("/api/activities", json=body))
 
 

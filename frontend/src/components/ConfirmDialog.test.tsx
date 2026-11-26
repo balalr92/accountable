@@ -7,7 +7,12 @@ function setup() {
   const onConfirm = vi.fn()
   const onCancel = vi.fn()
   render(
-    <ConfirmDialog title='Delete "Harbor Health"?' confirmLabel="Delete organization" onConfirm={onConfirm} onCancel={onCancel}>
+    <ConfirmDialog
+      title='Delete "Harbor Health"?'
+      confirmLabel="Delete organization"
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+    >
       <p>Its 6 contacts and 2 deals will be kept, with no organization.</p>
       <p>This can&apos;t be undone.</p>
     </ConfirmDialog>,
@@ -23,7 +28,9 @@ describe('ConfirmDialog', () => {
 
   it('shows the impact sentence', () => {
     setup()
-    expect(screen.getByText('Its 6 contacts and 2 deals will be kept, with no organization.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Its 6 contacts and 2 deals will be kept, with no organization.'),
+    ).toBeInTheDocument()
     expect(screen.getByRole('alertdialog', { name: 'Delete "Harbor Health"?' })).toBeInTheDocument()
   })
 

@@ -45,7 +45,9 @@ export function ContactsPanel({ contacts }: { contacts: Contact[] }) {
               <span className={styles.value}>
                 <StatusPill status={contact.status} />
               </span>
-              <span className={styles.meta}>{contact.job_title ?? contact.email ?? contact.phone}</span>
+              <span className={styles.meta}>
+                {contact.job_title ?? contact.email ?? contact.phone}
+              </span>
             </Link>
           </li>
         ))}

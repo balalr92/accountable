@@ -28,7 +28,8 @@ def test_patch_updates_status(client):
 
 def test_unknown_organization_is_422(client):
     response = client.post(
-        "/api/contacts", json={"name": "D", "email": "d@x.com", "status": "lead", "organization_id": 999}
+        "/api/contacts",
+        json={"name": "D", "email": "d@x.com", "status": "lead", "organization_id": 999},
     )
     assert response.status_code == 422
 
@@ -58,22 +59,34 @@ def test_delete_impact_counts(client):
     make_activity(client, contact_id=contact["id"])
     make_activity(client, contact_id=contact["id"])
     make_deal(client, contact_id=contact["id"])
-    assert get(client, f"/api/contacts/{contact['id']}/delete-impact") == {"activities": 2, "deals": 1}
+    assert get(client, f"/api/contacts/{contact['id']}/delete-impact") == {
+        "activities": 2,
+        "deals": 1,
+    }
 
 
 def test_duplicate_email_ignores_case(client):
     contact = make_contact(client, email="Dana@Northwind.com")
     found = get(client, "/api/contacts/duplicates", email="dana@northwind.COM")
     assert [d["id"] for d in found] == [contact["id"]]
-    assert get(client, "/api/contacts/duplicates", email="dana@northwind.com", exclude_id=contact["id"]) == []
+    assert (
+        get(
+            client, "/api/contacts/duplicates", email="dana@northwind.com", exclude_id=contact["id"]
+        )
+        == []
+    )
 
 
 def test_timeline_merges_own_and_deal_activities_newest_first(client):
     contact = make_contact(client)
     deal = make_deal(client, name="Fleet tracking", contact_id=contact["id"])
-    make_activity(client, contact_id=contact["id"], description="old", occurred_at="2026-11-01T09:00:00Z")
+    make_activity(
+        client, contact_id=contact["id"], description="old", occurred_at="2026-11-01T09:00:00Z"
+    )
     make_activity(client, deal_id=deal["id"], description="mid", occurred_at="2026-11-10T09:00:00Z")
-    make_activity(client, contact_id=contact["id"], description="new", occurred_at="2026-11-20T09:00:00Z")
+    make_activity(
+        client, contact_id=contact["id"], description="new", occurred_at="2026-11-20T09:00:00Z"
+    )
     timeline = get(client, f"/api/contacts/{contact['id']}")["timeline"]
     assert [a["description"] for a in timeline] == ["new", "mid", "old"]
     assert (timeline[1]["deal_id"], timeline[1]["deal_name"]) == (deal["id"], "Fleet tracking")

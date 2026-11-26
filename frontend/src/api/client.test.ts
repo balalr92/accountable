@@ -5,7 +5,11 @@ describe('readFieldErrors', () => {
   it('puts each message under its field', () => {
     const { fieldErrors } = readFieldErrors([
       { loc: ['body', 'name'], msg: 'Field required', type: 'missing' },
-      { loc: ['body', 'close_date'], msg: 'Pick a new close date of today or later to reopen', type: 'rule_violation' },
+      {
+        loc: ['body', 'close_date'],
+        msg: 'Pick a new close date of today or later to reopen',
+        type: 'rule_violation',
+      },
     ])
     expect(fieldErrors).toEqual({
       name: 'This field is required',

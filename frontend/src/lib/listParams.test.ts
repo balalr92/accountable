@@ -27,10 +27,14 @@ describe('readListState', () => {
 describe('writeListState', () => {
   it('writes sort and order, leaving defaults out', () => {
     expect(writeListState(params(''), { sort: 'name', order: 'asc' }).toString()).toBe('sort=name')
-    expect(writeListState(params(''), { sort: 'name', order: 'desc' }).toString()).toBe('sort=name&order=desc')
+    expect(writeListState(params(''), { sort: 'name', order: 'desc' }).toString()).toBe(
+      'sort=name&order=desc',
+    )
   })
   it('changing search goes back to page 1', () => {
-    expect(writeListState(params('page=3&sort=name'), { q: 'acme' }).toString()).toBe('sort=name&q=acme')
+    expect(writeListState(params('page=3&sort=name'), { q: 'acme' }).toString()).toBe(
+      'sort=name&q=acme',
+    )
   })
   it('changing rows per page goes back to page 1', () => {
     const next = writeListState(params('page=3'), { pageSize: 50 })
@@ -38,7 +42,9 @@ describe('writeListState', () => {
     expect(next.get('page_size')).toBe('50')
   })
   it('changing a filter goes back to page 1 and replaces its values', () => {
-    const next = writeListState(params('page=2&status=lead'), { filters: { status: ['qualified', 'customer'] } })
+    const next = writeListState(params('page=2&status=lead'), {
+      filters: { status: ['qualified', 'customer'] },
+    })
     expect(next.getAll('status')).toEqual(['qualified', 'customer'])
     expect(next.get('page')).toBeNull()
   })
@@ -58,6 +64,9 @@ describe('nextSort', () => {
     expect(third).toEqual({ sort: null, order: 'asc' })
   })
   it('starts over when another column is clicked', () => {
-    expect(nextSort({ sort: 'name', order: 'desc' }, 'value')).toEqual({ sort: 'value', order: 'asc' })
+    expect(nextSort({ sort: 'name', order: 'desc' }, 'value')).toEqual({
+      sort: 'value',
+      order: 'asc',
+    })
   })
 })

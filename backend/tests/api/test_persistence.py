@@ -16,6 +16,8 @@ def test_records_written_through_one_app_are_read_by_a_new_one(db_path):
         assert get(second, f"/api/contacts/{contact['id']}")["organization_name"] == "Kept"
         page = get(second, f"/api/deals/{deal['id']}")
         assert page["stage"] == "Negotiation"
-        assert [a["description"] for a in page["timeline"]] == ["Moved from Proposal to Negotiation"]
+        assert [a["description"] for a in page["timeline"]] == [
+            "Moved from Proposal to Negotiation"
+        ]
     finally:
         second.__exit__(None, None, None)

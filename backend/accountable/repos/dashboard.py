@@ -56,7 +56,9 @@ def _kpis(conn: Connection, today: date, months: list[dict], board: dict) -> dic
         "revenue_won_12m": sum(m["revenue_won"] for m in months),
         "revenue_won_this_month": this_month["revenue_won"],
         "revenue_won_last_month": last_month["revenue_won"],
-        "month_change_percent": maths.month_change(this_month["revenue_won"], last_month["revenue_won"]),
+        "month_change_percent": maths.month_change(
+            this_month["revenue_won"], last_month["revenue_won"]
+        ),
         "deals_won_this_month": this_month["deals_won"],
         "win_rate_90d": _win_rate(conn, today),
     }
@@ -83,11 +85,15 @@ def recent_activity(conn: Connection) -> list[dict]:
 
 
 def follow_ups(conn: Connection, today: date) -> dict:
-    query = activities_repo.select_rows(
-        activities.c.follow_up_date.isnot(None),
-        activities.c.follow_up_done.is_(False),
-        activities.c.follow_up_date <= today + timedelta(days=UPCOMING_DAYS),
-    ).order_by(None).order_by(activities.c.follow_up_date, activities.c.id)
+    query = (
+        activities_repo.select_rows(
+            activities.c.follow_up_date.isnot(None),
+            activities.c.follow_up_done.is_(False),
+            activities.c.follow_up_date <= today + timedelta(days=UPCOMING_DAYS),
+        )
+        .order_by(None)
+        .order_by(activities.c.follow_up_date, activities.c.id)
+    )
     groups = {"overdue": [], "due_today": [], "upcoming": []}
     for row in conn.execute(query).mappings():
         group = group_follow_up(row["follow_up_date"], row["follow_up_done"], today)
@@ -116,8 +122,12 @@ def build(conn: Connection, today: date) -> dict:
         "monthly": months,
         "funnel": maths.funnel(values, counts),
         "stages": [
-            {"stage": c["stage"], "count": c["count"], "value": c["total_value"],
-             "expected_revenue": c["expected_revenue"]}
+            {
+                "stage": c["stage"],
+                "count": c["count"],
+                "value": c["total_value"],
+                "expected_revenue": c["expected_revenue"],
+            }
             for c in columns
             if c["stage"] in OPEN_STAGES
         ],

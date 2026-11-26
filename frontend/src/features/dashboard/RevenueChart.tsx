@@ -1,4 +1,12 @@
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 import type { Dashboard } from '../../api/types'
 import { formatMoney, formatMoneyShort } from '../../lib/money'
 import { monthLabel, monthLong } from './months'
@@ -34,7 +42,16 @@ export function RevenueChart({ months }: { months: Month[] }) {
             </linearGradient>
           </defs>
           <CartesianGrid vertical={false} stroke="rgba(205,216,219,.12)" />
-          <XAxis dataKey="month" tickFormatter={monthLabel} tickMargin={8} tickLine={false} axisLine={false} stroke="#8FB0BA" fontSize={11} fontFamily="var(--mono)" />
+          <XAxis
+            dataKey="month"
+            tickFormatter={monthLabel}
+            tickMargin={8}
+            tickLine={false}
+            axisLine={false}
+            stroke="#8FB0BA"
+            fontSize={11}
+            fontFamily="var(--mono)"
+          />
           <YAxis
             tickFormatter={formatMoneyShort}
             tickLine={false}
@@ -57,7 +74,15 @@ export function RevenueChart({ months }: { months: Month[] }) {
               index === last && cx !== undefined && cy !== undefined ? (
                 <g key="last">
                   <circle cx={cx} cy={cy} r={5} fill="#06D6A0" stroke="#fff" strokeWidth={2} />
-                  <text x={cx - 10} y={cy - 12} textAnchor="end" fill="#fff" fontSize={12} fontWeight={600} fontFamily="var(--mono)">
+                  <text
+                    x={cx - 10}
+                    y={cy - 12}
+                    textAnchor="end"
+                    fill="#fff"
+                    fontSize={12}
+                    fontWeight={600}
+                    fontFamily="var(--mono)"
+                  >
                     {formatMoneyShort(months[last].revenue_won)}
                   </text>
                 </g>

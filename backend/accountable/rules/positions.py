@@ -5,10 +5,8 @@ MIN_GAP = 1e-6
 
 def position_between(above: float | None, below: float | None) -> float:
     """Position for a card dropped under `above` and over `below`."""
-    if above is None and below is None:
-        return 1.0
     if above is None:
-        return below - 1
+        return 1.0 if below is None else below - 1
     if below is None:
         return above + 1
     return (above + below) / 2

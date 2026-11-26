@@ -55,7 +55,9 @@ export function relativeTime(timestamp: string, now: Date = new Date()): string 
   if (minutes < 60) return `${minutes}m ago`
   const sameDay = toIsoDay(then) === toIsoDay(now)
   if (sameDay) return `${Math.floor(minutes / 60)}h ago`
-  const days = Math.round((parseDay(toIsoDay(now)).getTime() - parseDay(toIsoDay(then)).getTime()) / 86_400_000)
+  const days = Math.round(
+    (parseDay(toIsoDay(now)).getTime() - parseDay(toIsoDay(then)).getTime()) / 86_400_000,
+  )
   if (days === 1) return 'Yesterday'
   if (days < 7) return `${days} days ago`
   return formatDate(toIsoDay(then))

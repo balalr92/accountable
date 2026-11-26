@@ -11,5 +11,9 @@ export async function searchOrganizations(text: string): Promise<Option[]> {
 
 export async function searchContacts(text: string): Promise<Option[]> {
   const page = await contacts.list({ q: text, sort: 'name', page_size: 25 })
-  return page.items.map((contact) => ({ id: contact.id, label: contact.name, hint: contact.organization_name }))
+  return page.items.map((contact) => ({
+    id: contact.id,
+    label: contact.name,
+    hint: contact.organization_name,
+  }))
 }

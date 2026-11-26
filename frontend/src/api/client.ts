@@ -26,7 +26,8 @@ function cleanMessage(item: Detail): string {
   if (item.type === 'missing') return 'This field is required'
   const message = item.msg ?? 'Not valid'
   if (item.type === 'string_too_short') return 'This field is required'
-  if (item.type === 'value_error' && message.startsWith('Value error, ')) return message.slice('Value error, '.length)
+  if (item.type === 'value_error' && message.startsWith('Value error, '))
+    return message.slice('Value error, '.length)
   return message
 }
 
@@ -53,7 +54,11 @@ function buildUrl(path: string, query: Query = {}): string {
   return `/api${path}?${params}`
 }
 
-export async function request<T>(method: string, path: string, options: { query?: Query; body?: unknown } = {}): Promise<T> {
+export async function request<T>(
+  method: string,
+  path: string,
+  options: { query?: Query; body?: unknown } = {},
+): Promise<T> {
   const response = await fetch(buildUrl(path, options.query), {
     method,
     headers: options.body === undefined ? undefined : { 'Content-Type': 'application/json' },
@@ -63,13 +68,15 @@ export async function request<T>(method: string, path: string, options: { query?
   const payload = await response.json().catch(() => null)
   if (!response.ok) {
     const { fieldErrors, formError } = readFieldErrors(payload?.detail)
-    const message = typeof payload?.detail === 'string' ? payload.detail : `Request failed (${response.status})`
+    const message =
+      typeof payload?.detail === 'string' ? payload.detail : `Request failed (${response.status})`
     throw new ApiError(response.status, message, fieldErrors, formError)
   }
   return payload as T
 }
 
 export const get = <T>(path: string, query?: Query) => request<T>('GET', path, { query })
-export const post = <T>(path: string, body?: unknown) => request<T>('POST', path, { body: body ?? {} })
+export const post = <T>(path: string, body?: unknown) =>
+  request<T>('POST', path, { body: body ?? {} })
 export const patch = <T>(path: string, body: unknown) => request<T>('PATCH', path, { body })
 export const remove = (path: string) => request<void>('DELETE', path)

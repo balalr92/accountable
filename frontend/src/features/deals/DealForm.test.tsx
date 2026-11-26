@@ -25,7 +25,10 @@ const deal: Deal = {
 }
 const saved = { ...deal }
 
-function setup(props: { deal: Deal | null; stage?: 'Qualified' }, extra: Record<string, unknown> = {}) {
+function setup(
+  props: { deal: Deal | null; stage?: 'Qualified' },
+  extra: Record<string, unknown> = {},
+) {
   const calls = mockApi({
     'POST /deals': saved,
     'PATCH /deals/9': saved,
@@ -39,7 +42,8 @@ function setup(props: { deal: Deal | null; stage?: 'Qualified' }, extra: Record<
   return { calls, onClose, user: userEvent.setup() }
 }
 
-const bodyOf = (calls: ReturnType<typeof mockApi>, method: string) => calls.find((c) => c.method === method)?.body as Record<string, unknown>
+const bodyOf = (calls: ReturnType<typeof mockApi>, method: string) =>
+  calls.find((c) => c.method === method)?.body as Record<string, unknown>
 
 describe('DealForm', () => {
   it('fills the usual probability when the stage changes and says so', async () => {
@@ -77,7 +81,9 @@ describe('DealForm', () => {
   it('shows the no-organization message above the field and will not save (R-18)', async () => {
     const orphan = { ...deal, organization_id: null, organization_name: null }
     const { calls, user } = setup({ deal: orphan })
-    expect(screen.getByText('This deal has no organization. Pick one to save it.')).toBeInTheDocument()
+    expect(
+      screen.getByText('This deal has no organization. Pick one to save it.'),
+    ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Save deal' }))
     expect(await screen.findByText('This field is required')).toBeInTheDocument()
     expect(calls.some((c) => c.method === 'PATCH')).toBe(false)
@@ -89,7 +95,9 @@ describe('DealForm', () => {
     await user.selectOptions(screen.getByLabelText('Stage'), 'New')
     expect(screen.getByText('Pick a new close date to reopen this deal.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Save deal' }))
-    expect(await screen.findByText('Pick a new close date of today or later to reopen this deal')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Pick a new close date of today or later to reopen this deal'),
+    ).toBeInTheDocument()
     expect(calls.some((c) => c.method === 'PATCH')).toBe(false)
 
     const close = screen.getByLabelText('Close date')
@@ -133,7 +141,11 @@ describe('DealForm', () => {
       { deal },
       {
         'PATCH /deals/9': () =>
-          jsonResponse(422, { detail: [{ loc: ['body', 'close_date'], msg: 'Pick a new close date', type: 'rule_violation' }] }),
+          jsonResponse(422, {
+            detail: [
+              { loc: ['body', 'close_date'], msg: 'Pick a new close date', type: 'rule_violation' },
+            ],
+          }),
       },
     )
     await user.click(screen.getByRole('button', { name: 'Save deal' }))

@@ -8,4 +8,6 @@ export interface OrganizationBody {
   notes?: string | null
 }
 
-export const organizations = makeResource<Organization, OrganizationDetail, OrganizationBody>('organizations')
+export const organizations = makeResource<Organization, OrganizationDetail, OrganizationBody>(
+  'organizations',
+)

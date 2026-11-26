@@ -31,7 +31,9 @@ def duplicates(email: str, exclude_id: int | None = Query(None), conn=Depends(ge
 @router.post("", status_code=201, response_model=ContactRow)
 def create_contact(body: ContactCreate, conn=Depends(get_conn)):
     values = body.model_dump()
-    require_exists(conn, organizations, values["organization_id"], "organization_id", "organization")
+    require_exists(
+        conn, organizations, values["organization_id"], "organization_id", "organization"
+    )
     return repo.get_row(conn, repo.create(conn, values))
 
 
@@ -45,7 +47,9 @@ def update_contact(contact_id: int, body: ContactUpdate, conn=Depends(get_conn))
     current = found(repo.raw(conn, contact_id), "Contact")
     changes = body.model_dump(exclude_unset=True)
     merged = validate_merged(ContactCreate, current, changes)
-    require_exists(conn, organizations, merged["organization_id"], "organization_id", "organization")
+    require_exists(
+        conn, organizations, merged["organization_id"], "organization_id", "organization"
+    )
     repo.update(conn, contact_id, {key: merged[key] for key in changes})
     return repo.get_row(conn, contact_id)
 

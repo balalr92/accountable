@@ -45,7 +45,8 @@ export function makeResource<Row, Detail, Body = Record<string, unknown>>(path: 
     useUpdate: () => {
       const client = useQueryClient()
       return useMutation({
-        mutationFn: ({ id, body }: { id: number; body: Partial<Body> }) => patch<Row>(`${base}/${id}`, body),
+        mutationFn: ({ id, body }: { id: number; body: Partial<Body> }) =>
+          patch<Row>(`${base}/${id}`, body),
         onSuccess: () => invalidateAll(client),
       })
     },

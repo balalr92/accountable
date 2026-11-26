@@ -26,7 +26,9 @@ def _insert(engine: Engine, data: dict[str, list[dict]]) -> None:
                 conn.execute(insert(table), rows[start : start + CHUNK])
 
 
-def load(engine: Engine, today: date | None = None, large: bool = False, now: datetime | None = None) -> None:
+def load(
+    engine: Engine, today: date | None = None, large: bool = False, now: datetime | None = None
+) -> None:
     """Add the sample data (and the large set) to empty tables."""
     today = today or date.today()
     now = now or datetime.now(UTC)

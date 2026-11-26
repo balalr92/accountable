@@ -11,22 +11,41 @@ const helper = createColumnHelper<AppFeatures, Deal>()
 
 /** Spec 4.4: name, organization, stage, value, probability, expected revenue, close date. */
 export const dealColumns = helper.columns([
-  helper.accessor('name', { id: 'name', header: 'Name', cell: (info) => <strong>{info.getValue()}</strong> }),
+  helper.accessor('name', {
+    id: 'name',
+    header: 'Name',
+    cell: (info) => <strong>{info.getValue()}</strong>,
+  }),
   helper.accessor('organization_name', {
     id: 'organization',
     header: 'Organization',
     cell: (info) =>
       info.row.original.organization_id ? (
-        <Link to={`/organizations/${info.row.original.organization_id}`} onClick={(event) => event.stopPropagation()}>
+        <Link
+          to={`/organizations/${info.row.original.organization_id}`}
+          onClick={(event) => event.stopPropagation()}
+        >
           {info.getValue()}
         </Link>
       ) : (
         <span className="sub">No organization</span>
       ),
   }),
-  helper.accessor('stage', { id: 'stage', header: 'Stage', cell: (info) => <StagePill stage={info.getValue()} /> }),
-  helper.accessor('value', { id: 'value', header: 'Value', cell: (info) => formatMoney(info.getValue()) }),
-  helper.accessor('probability', { id: 'probability', header: 'Prob.', cell: (info) => `${info.getValue()}%` }),
+  helper.accessor('stage', {
+    id: 'stage',
+    header: 'Stage',
+    cell: (info) => <StagePill stage={info.getValue()} />,
+  }),
+  helper.accessor('value', {
+    id: 'value',
+    header: 'Value',
+    cell: (info) => formatMoney(info.getValue()),
+  }),
+  helper.accessor('probability', {
+    id: 'probability',
+    header: 'Prob.',
+    cell: (info) => `${info.getValue()}%`,
+  }),
   helper.accessor('expected_revenue', {
     id: 'expected_revenue',
     header: 'Expected revenue',
@@ -38,7 +57,14 @@ export const dealColumns = helper.columns([
     cell: (info) => {
       const late = info.row.original.is_late
       return (
-        <span style={{ color: late ? 'var(--raspberry-ink)' : undefined, display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+        <span
+          style={{
+            color: late ? 'var(--raspberry-ink)' : undefined,
+            display: 'inline-flex',
+            gap: 8,
+            alignItems: 'center',
+          }}
+        >
           {late && <LateTag />}
           {formatDate(info.getValue())}
         </span>

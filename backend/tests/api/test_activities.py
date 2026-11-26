@@ -31,7 +31,9 @@ def test_patch_description_and_follow_up_done(client):
         f"/api/activities/{activity['id']}", json={"description": "Edited", "follow_up_done": True}
     ).json()
     assert (body["description"], body["follow_up_done"]) == ("Edited", True)
-    untick = client.patch(f"/api/activities/{activity['id']}", json={"follow_up_done": False}).json()
+    untick = client.patch(
+        f"/api/activities/{activity['id']}", json={"follow_up_done": False}
+    ).json()
     assert untick["follow_up_done"] is False
 
 
@@ -47,13 +49,20 @@ def test_stage_change_entries_cannot_be_edited_or_deleted(client):
     client.patch(f"/api/deals/{deal['id']}", json={"stage": "Qualified"})
     entry = get(client, f"/api/deals/{deal['id']}")["timeline"][0]
     assert entry["type"] == "stage_change"
-    assert client.patch(f"/api/activities/{entry['id']}", json={"description": "x"}).status_code == 409
+    assert (
+        client.patch(f"/api/activities/{entry['id']}", json={"description": "x"}).status_code == 409
+    )
     assert client.delete(f"/api/activities/{entry['id']}").status_code == 409
 
 
 def test_client_cannot_create_a_stage_change(client):
     deal = make_deal(client)
-    body = {"type": "stage_change", "description": "Moved", "occurred_at": NOON.isoformat(), "deal_id": deal["id"]}
+    body = {
+        "type": "stage_change",
+        "description": "Moved",
+        "occurred_at": NOON.isoformat(),
+        "deal_id": deal["id"],
+    }
     assert client.post("/api/activities", json=body).status_code == 422
 
 

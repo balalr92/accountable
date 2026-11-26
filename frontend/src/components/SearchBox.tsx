@@ -12,10 +12,18 @@ interface Props {
 /** Waits 250ms after typing before asking the server (spec 4.4). */
 export function SearchBox({ value, placeholder, onSearch, delay = 250 }: Props) {
   const [text, setText] = useState(value)
+  const [shownValue, setShownValue] = useState(value)
   const latest = useRef(onSearch)
-  latest.current = onSearch
 
-  useEffect(() => setText(value), [value])
+  // Follow the value when it changes from outside, such as a cleared filter.
+  if (value !== shownValue) {
+    setShownValue(value)
+    setText(value)
+  }
+
+  useEffect(() => {
+    latest.current = onSearch
+  })
 
   useEffect(() => {
     if (text === value) return

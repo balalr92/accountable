@@ -1,4 +1,11 @@
-import { Building, CircleDollarSign, LayoutDashboard, Plus, SquareKanban, Users } from 'lucide-react'
+import {
+  Building,
+  CircleDollarSign,
+  LayoutDashboard,
+  Plus,
+  SquareKanban,
+  Users,
+} from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useNewDeal } from '../features/deals/NewDealContext'
 import { Button } from './Button'

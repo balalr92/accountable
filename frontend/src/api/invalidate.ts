@@ -8,8 +8,11 @@ import type { QueryClient } from '@tanstack/react-query'
 const ROOTS = ['organizations', 'contacts', 'deals', 'pipeline', 'dashboard'] as const
 
 export function invalidateAll(client: QueryClient, except?: readonly unknown[]) {
-  const skip = (key: readonly unknown[]) => !!except && except.every((part, index) => key[index] === part)
+  const skip = (key: readonly unknown[]) =>
+    !!except && except.every((part, index) => key[index] === part)
   return Promise.all(
-    ROOTS.map((root) => client.invalidateQueries({ queryKey: [root], predicate: (query) => !skip(query.queryKey) })),
+    ROOTS.map((root) =>
+      client.invalidateQueries({ queryKey: [root], predicate: (query) => !skip(query.queryKey) }),
+    ),
   )
 }

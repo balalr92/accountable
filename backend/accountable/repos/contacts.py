@@ -1,5 +1,6 @@
 """Contacts: list, detail with timeline, create, update, delete and duplicates."""
 
+from collections.abc import Sequence
 from datetime import date
 
 from sqlalchemy import Connection, func, select
@@ -55,7 +56,9 @@ def get_row(conn: Connection, contact_id: int) -> dict | None:
     return dict(row) if row else None
 
 
-def list_page(conn: Connection, params: ListParams, statuses: list[str]) -> tuple[list[dict], int]:
+def list_page(
+    conn: Connection, params: ListParams, statuses: Sequence[str]
+) -> tuple[list[dict], int]:
     wheres = [contacts.c.status.in_(statuses)] if statuses else []
     return paginate(
         conn,

@@ -39,7 +39,9 @@ export function FunnelChart({ rows }: { rows: Dashboard['funnel'] }) {
               onFocus={() => setHover(index)}
               onBlur={() => setHover(null)}
               onClick={() => navigate(`/deals?stage=${slice.stage}`)}
-              onKeyDown={(event) => event.key === 'Enter' && navigate(`/deals?stage=${slice.stage}`)}
+              onKeyDown={(event) =>
+                event.key === 'Enter' && navigate(`/deals?stage=${slice.stage}`)
+              }
             >
               <path d={slicePath(slice, MAX, CX, y, ROW)} fill={info.color} />
               <text x="240" y={y + 19} fontSize="13" fontWeight="600" fill="#073B4C">
@@ -54,7 +56,12 @@ export function FunnelChart({ rows }: { rows: Dashboard['funnel'] }) {
         })}
       </svg>
       {active && hover !== null && (
-        <div className={styles.tip} role="status" style={{ top: `${((hover * (ROW + GAP)) / height) * 100}%` }} data-testid="funnel-tip">
+        <div
+          className={styles.tip}
+          role="status"
+          style={{ top: `${((hover * (ROW + GAP)) / height) * 100}%` }}
+          data-testid="funnel-tip"
+        >
           <strong>{active.stage}</strong>
           <span className="num">{formatMoney(active.value)}</span>
           <span>

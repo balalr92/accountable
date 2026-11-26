@@ -16,7 +16,8 @@ export function showSaveError<T extends FieldValues>(
     for (const [field, message] of Object.entries(error.fieldErrors)) {
       setError(field as Path<T>, { type: 'server', message })
     }
-    if (error.formError && formErrorField) setError(formErrorField, { type: 'server', message: error.formError })
+    if (error.formError && formErrorField)
+      setError(formErrorField, { type: 'server', message: error.formError })
   }
   toast.error(messages.saveFailed)
 }

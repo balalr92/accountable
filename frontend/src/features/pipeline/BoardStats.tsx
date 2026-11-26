@@ -17,7 +17,10 @@ function Figure({ label, value }: { label: string; value: string }) {
   return (
     <div className={styles.figure}>
       <span className="label">{label}</span>
-      <span className={`num ${styles.big}`} data-testid={`stat-${label.toLowerCase().replace(/\s+/g, '-')}`}>
+      <span
+        className={`num ${styles.big}`}
+        data-testid={`stat-${label.toLowerCase().replace(/\s+/g, '-')}`}
+      >
         {value}
       </span>
     </div>

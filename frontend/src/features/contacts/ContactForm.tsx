@@ -13,7 +13,7 @@ import form from '../../components/form.module.css'
 import { messages } from '../../lib/messages'
 import { showSaveError } from '../records/formErrors'
 import { useDuplicateCheck } from '../records/useDuplicateCheck'
-import { contactSchema, toContactBody, type ContactValues } from './contactSchema'
+import { contactDefaults, contactSchema, toContactBody, type ContactValues } from './contactSchema'
 
 interface Props {
   contact: Contact | null
@@ -31,16 +31,11 @@ export function ContactForm({ contact, onClose }: Props) {
     formState: { errors, isDirty, isSubmitting },
   } = useForm<ContactValues>({
     resolver: zodResolver(contactSchema),
-    defaultValues: {
-      name: contact?.name ?? '',
-      email: contact?.email ?? '',
-      phone: contact?.phone ?? '',
-      job_title: contact?.job_title ?? '',
-      organization: contact?.organization_id ? { id: contact.organization_id, label: contact.organization_name ?? '' } : null,
-      status: contact?.status ?? 'lead',
-    },
+    defaultValues: contactDefaults(contact),
   })
-  const { duplicates, check } = useDuplicateCheck((email) => contacts.duplicates({ email, exclude_id: contact?.id }))
+  const { duplicates, check } = useDuplicateCheck((email) =>
+    contacts.duplicates({ email, exclude_id: contact?.id }),
+  )
 
   async function save(values: ContactValues) {
     const body = toContactBody(values)
@@ -62,7 +57,12 @@ export function ContactForm({ contact, onClose }: Props) {
           <label className={form.label} htmlFor="contact-name">
             Name
           </label>
-          <input id="contact-name" className={form.control} autoFocus aria-invalid={!!errors.name} {...register('name')} />
+          <input
+            id="contact-name"
+            className={form.control}
+            aria-invalid={!!errors.name}
+            {...register('name')}
+          />
           <FieldError message={errors.name?.message} />
         </div>
         <div className={form.field}>
@@ -92,7 +92,11 @@ export function ContactForm({ contact, onClose }: Props) {
             }}
           />
           <FieldError message={errors.email?.message} />
-          <DuplicateWarning message={messages.duplicateEmail} duplicates={duplicates} basePath="/contacts" />
+          <DuplicateWarning
+            message={messages.duplicateEmail}
+            duplicates={duplicates}
+            basePath="/contacts"
+          />
         </div>
         <div className={form.field}>
           <label className={form.label} htmlFor="contact-phone">

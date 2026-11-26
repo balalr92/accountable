@@ -13,7 +13,9 @@ def move(client, deal, **body):
 
 def column(client, stage) -> list[int]:
     board = get(client, "/api/pipeline")
-    return [card["id"] for card in next(c for c in board["columns"] if c["stage"] == stage)["cards"]]
+    return [
+        card["id"] for card in next(c for c in board["columns"] if c["stage"] == stage)["cards"]
+    ]
 
 
 def positions(client, stage) -> dict[int, float]:
@@ -39,7 +41,14 @@ def test_board_has_every_stage_with_totals(client):
     make_deal(client, org["id"], stage="Proposal", value=50_000)
     make_deal(client, org["id"], stage="Won", value=30_000)
     data = get(client, "/api/pipeline")
-    assert [c["stage"] for c in data["columns"]] == ["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]
+    assert [c["stage"] for c in data["columns"]] == [
+        "New",
+        "Qualified",
+        "Proposal",
+        "Negotiation",
+        "Won",
+        "Lost",
+    ]
     by_stage = {c["stage"]: c for c in data["columns"]}
     assert by_stage["Proposal"]["total_value"] == 50_000
     assert by_stage["Proposal"]["expected_revenue"] == 20_000
@@ -52,7 +61,15 @@ def test_cards_carry_what_the_board_shows(client):
     make_deal(client, org["id"], stage="New", close_date=(TODAY - timedelta(days=2)).isoformat())
     card = get(client, "/api/pipeline")["columns"][0]["cards"][0]
     assert card["organization_name"] == "Northwind" and card["is_late"] is True
-    assert set(card) == {"id", "name", "organization_name", "value", "probability", "close_date", "is_late"}
+    assert set(card) == {
+        "id",
+        "name",
+        "organization_name",
+        "value",
+        "probability",
+        "close_date",
+        "is_late",
+    }
 
 
 def test_won_with_sixty_deals_returns_fifty_cards_and_the_full_count(client):
@@ -111,7 +128,9 @@ def test_a_tiny_gap_renumbers_the_column(client):
 def test_a_deal_dropped_on_won_goes_to_the_top(client):
     org = make_org(client)
     older = make_deal(client, org["id"], stage="Won", close_date=TODAY_ISO)
-    open_deal = make_deal(client, org["id"], stage="Negotiation", close_date=(TODAY - timedelta(days=90)).isoformat())
+    open_deal = make_deal(
+        client, org["id"], stage="Negotiation", close_date=(TODAY - timedelta(days=90)).isoformat()
+    )
     result = move(client, open_deal, stage="Won").json()
     assert column(client, "Won") == [open_deal["id"], older["id"]]
     assert result["deal"]["probability"] == 100
@@ -138,7 +157,10 @@ def test_the_response_totals_match_a_fresh_get(board):
     result = move(client, deals[0], stage="Won").json()
     fresh = get(client, "/api/pipeline")
     assert result["board"] == fresh["board"]
-    expected = [{k: c[k] for k in ("stage", "count", "total_value", "expected_revenue")} for c in fresh["columns"]]
+    expected = [
+        {k: c[k] for k in ("stage", "count", "total_value", "expected_revenue")}
+        for c in fresh["columns"]
+    ]
     assert result["columns"] == expected
 
 

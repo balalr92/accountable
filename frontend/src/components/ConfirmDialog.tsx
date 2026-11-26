@@ -51,8 +51,14 @@ export function ConfirmDialog({
   }
 
   return createPortal(
-    <div className={styles.backdrop} onKeyDown={onKeyDown}>
-      <div role="alertdialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={bodyId} className={styles.dialog}>
+    <div className={styles.backdrop} role="presentation" onKeyDown={onKeyDown}>
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={bodyId}
+        className={styles.dialog}
+      >
         <h2 id={titleId} className={styles.title}>
           {title}
         </h2>
@@ -63,7 +69,12 @@ export function ConfirmDialog({
           <Button ref={cancelRef} onClick={onCancel}>
             {cancelLabel}
           </Button>
-          <Button ref={confirmRef} variant={danger ? 'danger' : 'primary'} onClick={onConfirm} disabled={busy}>
+          <Button
+            ref={confirmRef}
+            variant={danger ? 'danger' : 'primary'}
+            onClick={onConfirm}
+            disabled={busy}
+          >
             {confirmLabel}
           </Button>
         </div>

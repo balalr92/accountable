@@ -28,7 +28,9 @@ def create_app(db_path: Path | None = None, seed: bool = True) -> FastAPI:
 
     @app.exception_handler(RuleViolation)
     async def rule_violation(_request: Request, error: RuleViolation):
-        detail = [{"loc": [error.where, error.field], "msg": error.message, "type": "rule_violation"}]
+        detail = [
+            {"loc": [error.where, error.field], "msg": error.message, "type": "rule_violation"}
+        ]
         return JSONResponse(status_code=422, content={"detail": detail})
 
     @app.get("/api/health")

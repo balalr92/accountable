@@ -7,7 +7,9 @@ from accountable.rules.stages import OPEN_STAGES, RuleViolation
 
 
 def insert_row(conn: Connection, table: Table, values: dict) -> int:
-    return conn.execute(insert(table).values(**values)).inserted_primary_key[0]
+    primary_key = conn.execute(insert(table).values(**values)).inserted_primary_key
+    assert primary_key is not None
+    return primary_key[0]
 
 
 def update_row(conn: Connection, table: Table, row_id: int, values: dict) -> None:
@@ -28,7 +30,9 @@ def count_where(conn: Connection, table: Table, *conditions) -> int:
     return conn.execute(select(func.count()).select_from(table).where(*conditions)).scalar_one()
 
 
-def require_exists(conn: Connection, table: Table, row_id: int | None, field: str, label: str) -> None:
+def require_exists(
+    conn: Connection, table: Table, row_id: int | None, field: str, label: str
+) -> None:
     if row_id is not None and get_raw(conn, table, row_id) is None:
         raise RuleViolation(field, f"That {label} no longer exists")
 

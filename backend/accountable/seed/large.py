@@ -2,6 +2,7 @@
 
 import random
 from datetime import date, datetime, timedelta
+from typing import Any
 
 from accountable.rules.dashboard import first_day_of_oldest_month
 from accountable.rules.stages import OPEN_STAGES, USUAL_PROBABILITY
@@ -56,12 +57,17 @@ def _stage(rng: random.Random) -> str:
 
 
 def _deals(
-    rng: random.Random, today: date, count: int, first_id: int, org_ids: list[int], contact_ids: list[int],
+    rng: random.Random,
+    today: date,
+    count: int,
+    first_id: int,
+    org_ids: list[int],
+    contact_ids: list[int],
     next_position: dict[str, float],
 ) -> list[dict]:
     window_start = first_day_of_oldest_month(today)
     span = (today - window_start).days
-    rows = []
+    rows: list[dict[str, Any]] = []
     for n in range(count):
         stage = _stage(rng)
         if stage in OPEN_STAGES:
@@ -89,8 +95,13 @@ def _deals(
 
 
 def _activities(
-    rng: random.Random, today: date, now: datetime, count: int, first_id: int,
-    deal_ids: list[int], contact_ids: list[int],
+    rng: random.Random,
+    today: date,
+    now: datetime,
+    count: int,
+    first_id: int,
+    deal_ids: list[int],
+    contact_ids: list[int],
 ) -> list[dict]:
     rows = []
     for n in range(count):
@@ -102,10 +113,14 @@ def _activities(
                 "id": first_id + n,
                 "type": kind,
                 "description": rng.choice(words.NOTE_TEXTS + words.CALL_TEXTS + words.EMAIL_TEXTS),
-                "occurred_at": min(at(today - timedelta(days=rng.randint(0, 365)), rng.randint(9, 17)), now),
+                "occurred_at": min(
+                    at(today - timedelta(days=rng.randint(0, 365)), rng.randint(9, 17)), now
+                ),
                 "deal_id": rng.choice(deal_ids) if on_deal else None,
                 "contact_id": None if on_deal else rng.choice(contact_ids),
-                "follow_up_date": today + timedelta(days=rng.randint(-10, 20)) if has_follow_up else None,
+                "follow_up_date": today + timedelta(days=rng.randint(-10, 20))
+                if has_follow_up
+                else None,
                 "follow_up_done": has_follow_up and rng.random() < 0.5,
             }
         )
@@ -120,7 +135,9 @@ def build_large(
     next_id = {name: max(r["id"] for r in rows) + 1 for name, rows in sample.items()}
     next_position = {}
     for deal in sample["deals"]:
-        next_position[deal["stage"]] = max(next_position.get(deal["stage"], 0), deal["position"] + 1)
+        next_position[deal["stage"]] = max(
+            next_position.get(deal["stage"], 0), deal["position"] + 1
+        )
     organizations = _organizations(rng, count, next_id["organizations"])
     org_ids = [r["id"] for r in sample["organizations"] + organizations]
     contacts = _contacts(rng, count, next_id["contacts"], org_ids)
@@ -128,4 +145,9 @@ def build_large(
     deals = _deals(rng, today, count, next_id["deals"], org_ids, contact_ids, next_position)
     deal_ids = [r["id"] for r in deals]
     activities = _activities(rng, today, now, count, next_id["activities"], deal_ids, contact_ids)
-    return {"organizations": organizations, "contacts": contacts, "deals": deals, "activities": activities}
+    return {
+        "organizations": organizations,
+        "contacts": contacts,
+        "deals": deals,
+        "activities": activities,
+    }

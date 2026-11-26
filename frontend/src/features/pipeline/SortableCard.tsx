@@ -17,7 +17,9 @@ interface Props {
 /** A card that can be dragged with mouse, touch or keyboard, and opened with a click. */
 export function SortableCard({ card, stage, compact, justDragged }: Props) {
   const navigate = useNavigate()
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: card.id })
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: card.id,
+  })
   const open = () => navigate(`/deals/${card.id}`)
   return (
     <div
@@ -27,6 +29,8 @@ export function SortableCard({ card, stage, compact, justDragged }: Props) {
       data-testid={`card-${card.id}`}
       aria-label={`${card.name}, ${stage}`}
       {...attributes}
+      role="button" // dnd-kit sets these two as well; saying so here lets the a11y lint see them
+      tabIndex={0}
       {...listeners}
       onClick={() => {
         if (!justDragged()) open()

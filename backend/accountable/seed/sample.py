@@ -34,7 +34,9 @@ def build_organizations() -> list[dict]:
                 "name": name,
                 "website": f"https://{slug(name)}.{extension}",
                 "industry": industry,
-                "notes": "Key account. Quarterly review with the leadership team." if index % 6 == 0 else None,
+                "notes": "Key account. Quarterly review with the leadership team."
+                if index % 6 == 0
+                else None,
             }
         )
     return rows
@@ -75,7 +77,9 @@ def build_contacts(rng: random.Random, organizations: list[dict]) -> list[dict]:
     return rows
 
 
-def _closed_dates(rng: random.Random, today: date, count: int, this_month: int, last_month: int) -> list[date]:
+def _closed_dates(
+    rng: random.Random, today: date, count: int, this_month: int, last_month: int
+) -> list[date]:
     month_start = today.replace(day=1)
     window_start = first_day_of_oldest_month(today)
     last_start = (month_start - timedelta(days=1)).replace(day=1)
@@ -95,7 +99,9 @@ def _stage_plan(rng: random.Random) -> list[str]:
     return plan
 
 
-def build_deals(rng: random.Random, today: date, organizations: list[dict], contacts: list[dict]) -> list[dict]:
+def build_deals(
+    rng: random.Random, today: date, organizations: list[dict], contacts: list[dict]
+) -> list[dict]:
     plan = _stage_plan(rng)
     won_dates = _closed_dates(rng, today, WON, this_month=3, last_month=3)
     lost_dates = _closed_dates(rng, today, LOST, this_month=1, last_month=1)
@@ -196,7 +202,9 @@ def _follow_up_date(rng: random.Random, kind: str, today: date) -> date:
     return today - timedelta(days=rng.randint(2, 30))
 
 
-def _when(rng: random.Random, today: date, now: datetime, newest_days: int, oldest_days: int) -> datetime:
+def _when(
+    rng: random.Random, today: date, now: datetime, newest_days: int, oldest_days: int
+) -> datetime:
     days_ago = rng.randint(newest_days, oldest_days)
     if days_ago == 0:
         return now - timedelta(hours=rng.randint(1, 5), minutes=rng.randint(0, 59))
@@ -204,7 +212,9 @@ def _when(rng: random.Random, today: date, now: datetime, newest_days: int, olde
 
 
 def _text(rng: random.Random, kind: str) -> str:
-    return rng.choice({"note": words.NOTE_TEXTS, "call": words.CALL_TEXTS, "email": words.EMAIL_TEXTS}[kind])
+    return rng.choice(
+        {"note": words.NOTE_TEXTS, "call": words.CALL_TEXTS, "email": words.EMAIL_TEXTS}[kind]
+    )
 
 
 def _target(rng: random.Random, deals: list[dict], contacts: list[dict], open_first: bool) -> dict:
@@ -215,13 +225,22 @@ def _target(rng: random.Random, deals: list[dict], contacts: list[dict], open_fi
 
 
 def build_human_activities(
-    rng: random.Random, today: date, now: datetime, deals: list[dict], contacts: list[dict], first_id: int
+    rng: random.Random,
+    today: date,
+    now: datetime,
+    deals: list[dict],
+    contacts: list[dict],
+    first_id: int,
 ) -> list[dict]:
     rows = []
     for kind, count in FOLLOW_UP_PLAN:
         for _ in range(count):
             due = _follow_up_date(rng, kind, today)
-            logged = at(due - timedelta(days=rng.randint(3, 10)), 14) if kind in ("overdue", "done") else None
+            logged = (
+                at(due - timedelta(days=rng.randint(3, 10)), 14)
+                if kind in ("overdue", "done")
+                else None
+            )
             rows.append(
                 {
                     "type": rng.choice(["call", "email", "note"]),

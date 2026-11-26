@@ -32,7 +32,9 @@ def create_organization(body: OrganizationCreate, conn=Depends(get_conn)):
 
 
 @router.get("/{organization_id}")
-def get_organization(organization_id: int, conn=Depends(get_conn), today: date = Depends(get_today)):
+def get_organization(
+    organization_id: int, conn=Depends(get_conn), today: date = Depends(get_today)
+):
     return found(repo.detail(conn, organization_id, today), "Organization")
 
 

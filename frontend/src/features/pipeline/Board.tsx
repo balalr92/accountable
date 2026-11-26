@@ -17,7 +17,7 @@ import {
   type UniqueIdentifier,
 } from '@dnd-kit/core'
 import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { Board as BoardData, Card, MoveRequest } from '../../api/types'
 import { isOpenStage, STAGES, type Stage } from '../../lib/stages'
 import { useNewDeal } from '../deals/NewDealContext'
@@ -28,9 +28,13 @@ import { DealCard } from './DealCard'
 import { ReopenPrompt } from './ReopenPrompt'
 import { StageColumn } from './StageColumn'
 import { useBoardMove } from './useBoardMove'
+import { useJustDropped } from './useJustDropped'
 
 const COLUMN_PREFIX = 'col:'
-const columnId = (id: UniqueIdentifier) => (typeof id === 'string' && id.startsWith(COLUMN_PREFIX) ? (id.slice(COLUMN_PREFIX.length) as Stage) : null)
+const columnId = (id: UniqueIdentifier) =>
+  typeof id === 'string' && id.startsWith(COLUMN_PREFIX)
+    ? (id.slice(COLUMN_PREFIX.length) as Stage)
+    : null
 
 interface PendingReopen {
   id: number
@@ -40,23 +44,29 @@ interface PendingReopen {
 }
 
 export function Board({ board }: { board: BoardData }) {
-  const cards = useMemo(() => new Map<number, Card>(board.columns.flatMap((c) => c.cards).map((c) => [c.id, c])), [board])
+  const cards = useMemo(
+    () => new Map<number, Card>(board.columns.flatMap((c) => c.cards).map((c) => [c.id, c])),
+    [board],
+  )
   const [items, setItems] = useState<Items>(() => itemsFromBoard(board))
   const [activeId, setActiveId] = useState<number | null>(null)
   const [reopen, setReopen] = useState<PendingReopen | null>(null)
   const origin = useRef<{ stage: Stage; index: number } | null>(null)
-  const lastDrop = useRef(0)
+  const { markDrop, justDropped } = useJustDropped()
   const move = useBoardMove()
   const { openNewDeal } = useNewDeal()
 
   // Follow the server's board unless a drag or the reopen prompt is in progress.
-  useEffect(() => {
+  const [followed, setFollowed] = useState({ board, activeId, reopen })
+  if (followed.board !== board || followed.activeId !== activeId || followed.reopen !== reopen) {
+    setFollowed({ board, activeId, reopen })
     if (activeId === null && !reopen) setItems(itemsFromBoard(board))
-  }, [board, activeId, reopen])
+  }
 
   /** Left and Right go to the next column's top; Up and Down use the sortable default. */
   const keyboardCoordinates: KeyboardCoordinateGetter = (event, args) => {
-    if (event.code !== 'ArrowLeft' && event.code !== 'ArrowRight') return sortableKeyboardCoordinates(event, args)
+    if (event.code !== 'ArrowLeft' && event.code !== 'ArrowRight')
+      return sortableKeyboardCoordinates(event, args)
     event.preventDefault()
     const current = findStage(args.active ?? '')
     if (!current) return undefined
@@ -87,7 +97,9 @@ export function Board({ board }: { board: BoardData }) {
     if (overId === null) return []
     const stage = columnId(overId)
     if (stage && items[stage].length > 0) {
-      const inColumn = args.droppableContainers.filter((c) => c.id !== overId && items[stage].includes(c.id as number))
+      const inColumn = args.droppableContainers.filter(
+        (c) => c.id !== overId && items[stage].includes(c.id as number),
+      )
       overId = closestCenter({ ...args, droppableContainers: inColumn })[0]?.id ?? overId
     }
     return [{ id: overId }]
@@ -109,8 +121,11 @@ export function Board({ board }: { board: BoardData }) {
       const overItems = current[to]
       const overIndex = overItems.indexOf(over.id as number)
       const below =
-        over.rect && active.rect.current.translated && active.rect.current.translated.top > over.rect.top + over.rect.height
-      const index = columnId(over.id) || overIndex < 0 ? overItems.length : overIndex + (below ? 1 : 0)
+        over.rect &&
+        active.rect.current.translated &&
+        active.rect.current.translated.top > over.rect.top + over.rect.height
+      const index =
+        columnId(over.id) || overIndex < 0 ? overItems.length : overIndex + (below ? 1 : 0)
       return {
         ...current,
         [from]: current[from].filter((id) => id !== active.id),
@@ -125,7 +140,7 @@ export function Board({ board }: { board: BoardData }) {
     const stage = findStage(id)
     setActiveId(null)
     origin.current = null
-    lastDrop.current = Date.now()
+    markDrop()
     if (!over || !stage || !start) return setItems(itemsFromBoard(board))
 
     let ids = items[stage]
@@ -159,18 +174,21 @@ export function Board({ board }: { board: BoardData }) {
     onDragStart: ({ active }) => `Picked up ${nameOf(active.id)}.`,
     onDragOver: ({ active, over }) => {
       const where = place(active.id, over?.id)
-      return where ? `${nameOf(active.id)} is over ${where}` : `${nameOf(active.id)} is not over a column.`
+      return where
+        ? `${nameOf(active.id)} is over ${where}`
+        : `${nameOf(active.id)} is not over a column.`
     },
     onDragEnd: ({ active, over }) => {
       const where = place(active.id, over?.id)
-      return where ? `Moved ${nameOf(active.id)} to ${where}` : `${nameOf(active.id)} was dropped outside a column.`
+      return where
+        ? `Moved ${nameOf(active.id)} to ${where}`
+        : `${nameOf(active.id)} was dropped outside a column.`
     },
     onDragCancel: ({ active }) => `Cancelled. ${nameOf(active.id)} stays where it was.`,
   }
 
   const activeCard = activeId === null ? null : cards.get(activeId)
   const activeStage = activeId === null ? null : findStage(activeId)
-  const justDragged = () => Date.now() - lastDrop.current < 200
   const byStage = new Map(board.columns.map((c) => [c.stage, c]))
 
   return (
@@ -194,7 +212,7 @@ export function Board({ board }: { board: BoardData }) {
               column={byStage.get(stage)!}
               ids={items[stage]}
               cards={cards}
-              justDragged={justDragged}
+              justDragged={justDropped}
               onAdd={() => openNewDeal({ stage })}
             />
           ))}
@@ -205,20 +223,28 @@ export function Board({ board }: { board: BoardData }) {
                 column={byStage.get(stage)!}
                 ids={items[stage]}
                 cards={cards}
-                justDragged={justDragged}
+                justDragged={justDropped}
                 onAdd={() => openNewDeal({ stage })}
               />
             ))}
           </div>
         </div>
-        <DragOverlay>{activeCard && activeStage ? <DealCard card={activeCard} stage={activeStage} lifted /> : null}</DragOverlay>
+        <DragOverlay>
+          {activeCard && activeStage ? (
+            <DealCard card={activeCard} stage={activeStage} lifted />
+          ) : null}
+        </DragOverlay>
       </DndContext>
       {reopen && (
         <ReopenPrompt
           dealName={reopen.name}
           onCancel={() => setReopen(null)}
           onReopen={(closeDate) => {
-            move.mutate({ id: reopen.id, request: { ...reopen.request, close_date: closeDate }, index: reopen.index })
+            move.mutate({
+              id: reopen.id,
+              request: { ...reopen.request, close_date: closeDate },
+              index: reopen.index,
+            })
             setReopen(null)
           }}
         />

@@ -26,6 +26,12 @@ def rows(engine, table):
         return [dict(r) for r in conn.execute(select(table)).mappings()]
 
 
+def without_timestamps(items):
+    return [
+        {k: v for k, v in item.items() if k not in ("created_at", "updated_at")} for item in items
+    ]
+
+
 def count(engine, table) -> int:
     with engine.connect() as conn:
         return conn.execute(select(func.count()).select_from(table)).scalar_one()
@@ -73,7 +79,11 @@ def sample(engine):
 
 
 def test_sample_counts_and_shape(sample):
-    orgs, people, all_deals = rows(sample, organizations), rows(sample, contacts), rows(sample, deals)
+    orgs, people, all_deals = (
+        rows(sample, organizations),
+        rows(sample, contacts),
+        rows(sample, deals),
+    )
     assert len(orgs) == 25
     assert 6 <= len({o["industry"] for o in orgs}) <= 8
     assert len(people) == 80
@@ -89,7 +99,14 @@ def test_sample_counts_and_shape(sample):
 
 def test_every_stage_is_present_and_four_open_deals_are_late(sample):
     all_deals = rows(sample, deals)
-    assert {d["stage"] for d in all_deals} == {"New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"}
+    assert {d["stage"] for d in all_deals} == {
+        "New",
+        "Qualified",
+        "Proposal",
+        "Negotiation",
+        "Won",
+        "Lost",
+    }
     assert sum(is_late(d["stage"], d["close_date"], TODAY) for d in all_deals) == 4
 
 
@@ -102,7 +119,9 @@ def test_closed_deals_are_spread_over_the_last_twelve_months(sample):
 
 def test_won_and_lost_columns_start_newest_close_date_first(sample):
     for stage in ("Won", "Lost"):
-        column = sorted((d for d in rows(sample, deals) if d["stage"] == stage), key=lambda d: d["position"])
+        column = sorted(
+            (d for d in rows(sample, deals) if d["stage"] == stage), key=lambda d: d["position"]
+        )
         dates = [d["close_date"] for d in column]
         assert dates == sorted(dates, reverse=True)
 
@@ -110,7 +129,9 @@ def test_won_and_lost_columns_start_newest_close_date_first(sample):
 def test_activities_and_follow_up_counts(sample):
     items = rows(sample, activities)
     assert 190 <= len(items) <= 230
-    groups = Counter(group_follow_up(a["follow_up_date"], a["follow_up_done"], TODAY) for a in items)
+    groups = Counter(
+        group_follow_up(a["follow_up_date"], a["follow_up_done"], TODAY) for a in items
+    )
     assert (groups["overdue"], groups["due_today"], groups["upcoming"]) == (5, 2, 6)
 
 
@@ -130,9 +151,10 @@ def test_two_seeds_on_the_same_day_are_identical(engine, db_path, tmp_path):
     load(other, today=TODAY)
     try:
         for table in (organizations, contacts, deals):
-            strip = lambda items: [{k: v for k, v in r.items() if k not in ("created_at", "updated_at")} for r in items]
-            assert strip(rows(engine, table)) == strip(rows(other, table))
-        assert [a["description"] for a in rows(engine, activities)] == [a["description"] for a in rows(other, activities)]
+            assert without_timestamps(rows(engine, table)) == without_timestamps(rows(other, table))
+        assert [a["description"] for a in rows(engine, activities)] == [
+            a["description"] for a in rows(other, activities)
+        ]
     finally:
         other.dispose()
 

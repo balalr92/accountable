@@ -18,5 +18,6 @@ describe('messages', () => {
   it('never use an exclamation mark', () => {
     for (const text of [...allTexts(), noResults('acme', 'deals')]) expect(text).not.toContain('!')
   })
-  it('names the search in the empty state', () => expect(noResults('acme', 'deals')).toBe('No deals match "acme".'))
+  it('names the search in the empty state', () =>
+    expect(noResults('acme', 'deals')).toBe('No deals match "acme".'))
 })

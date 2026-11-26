@@ -21,9 +21,7 @@ from accountable.rules.money import group_expected_revenue
 from accountable.rules.stages import is_open
 
 _contact_count = (
-    select(func.count())
-    .where(contacts.c.organization_id == organizations.c.id)
-    .scalar_subquery()
+    select(func.count()).where(contacts.c.organization_id == organizations.c.id).scalar_subquery()
 )
 _deal_count = (
     select(func.count()).where(deals.c.organization_id == organizations.c.id).scalar_subquery()
@@ -86,7 +84,9 @@ def detail(conn: Connection, organization_id: int, today: date) -> dict | None:
         **row,
         "contacts": contacts_repo.for_organization(conn, organization_id),
         "deals": its_deals,
-        "expected_revenue": group_expected_revenue([(d["value"], d["probability"]) for d in open_deals]),
+        "expected_revenue": group_expected_revenue(
+            [(d["value"], d["probability"]) for d in open_deals]
+        ),
     }
 
 

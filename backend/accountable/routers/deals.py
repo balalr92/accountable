@@ -29,7 +29,9 @@ def list_deals(
 @router.post("", status_code=201, response_model=DealRow)
 def create_deal(body: DealCreate, conn=Depends(get_conn), today: date = Depends(get_today)):
     values = body.model_dump()
-    require_exists(conn, organizations, values["organization_id"], "organization_id", "organization")
+    require_exists(
+        conn, organizations, values["organization_id"], "organization_id", "organization"
+    )
     require_exists(conn, contacts, values["contact_id"], "contact_id", "contact")
     return repo.get_row(conn, repo.create(conn, values, today), today)
 
@@ -47,11 +49,15 @@ def get_deal(deal_id: int, conn=Depends(get_conn), today: date = Depends(get_tod
 
 
 @router.patch("/{deal_id}", response_model=DealRow)
-def update_deal(deal_id: int, body: DealUpdate, conn=Depends(get_conn), today: date = Depends(get_today)):
+def update_deal(
+    deal_id: int, body: DealUpdate, conn=Depends(get_conn), today: date = Depends(get_today)
+):
     current = found(repo.raw(conn, deal_id), "Deal")
     changes = body.model_dump(exclude_unset=True)
     merged = validate_merged(DealCreate, current, changes)
-    require_exists(conn, organizations, merged["organization_id"], "organization_id", "organization")
+    require_exists(
+        conn, organizations, merged["organization_id"], "organization_id", "organization"
+    )
     require_exists(conn, contacts, merged["contact_id"], "contact_id", "contact")
     repo.update(conn, deal_id, current, merged, changes, today)
     return repo.get_row(conn, deal_id, today)
@@ -70,5 +76,7 @@ def delete_impact(deal_id: int, conn=Depends(get_conn)):
 
 
 @router.post("/{deal_id}/move", response_model=MoveResult)
-def move_deal(deal_id: int, body: MoveRequest, conn=Depends(get_conn), today: date = Depends(get_today)):
+def move_deal(
+    deal_id: int, body: MoveRequest, conn=Depends(get_conn), today: date = Depends(get_today)
+):
     return found(pipeline_repo.move(conn, deal_id, body, today), "Deal")

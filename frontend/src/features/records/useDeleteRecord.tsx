@@ -16,7 +16,11 @@ interface Pending {
   impact: DeleteImpact
 }
 
-const NOUNS: Record<RecordKind, Noun> = { organization: 'Organization', contact: 'Contact', deal: 'Deal' }
+const NOUNS: Record<RecordKind, Noun> = {
+  organization: 'Organization',
+  contact: 'Contact',
+  deal: 'Deal',
+}
 
 /** Fetches the delete impact, asks first, deletes, toasts (R-13). */
 export function useDeleteRecord(kind: RecordKind, resource: Resource, onDeleted?: () => void) {

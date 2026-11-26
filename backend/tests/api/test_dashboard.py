@@ -13,7 +13,9 @@ def known(client):
     org = make_org(client, name="Northwind")
     make_deal(client, org["id"], name="Won now", stage="Won", value=10_000, close_date=day(0))
     make_deal(client, org["id"], name="Won Oct", stage="Won", value=20_000, close_date="2026-10-15")
-    make_deal(client, org["id"], name="Lost now", stage="Lost", value=5_000, close_date="2026-11-10")
+    make_deal(
+        client, org["id"], name="Lost now", stage="Lost", value=5_000, close_date="2026-11-10"
+    )
     proposal = make_deal(client, org["id"], name="Open proposal", stage="Proposal", value=50_000)
     make_deal(client, org["id"], name="Open new", stage="New", value=10_000)
     return client, proposal
@@ -39,8 +41,18 @@ def test_monthly_has_twelve_rows_with_zeros(known):
     monthly = get(client, "/api/dashboard")["monthly"]
     assert len(monthly) == 12
     assert monthly[0] == {"month": "2025-12", "revenue_won": 0, "deals_won": 0, "deals_lost": 0}
-    assert monthly[-2] == {"month": "2026-10", "revenue_won": 20_000, "deals_won": 1, "deals_lost": 0}
-    assert monthly[-1] == {"month": "2026-11", "revenue_won": 10_000, "deals_won": 1, "deals_lost": 1}
+    assert monthly[-2] == {
+        "month": "2026-10",
+        "revenue_won": 20_000,
+        "deals_won": 1,
+        "deals_lost": 0,
+    }
+    assert monthly[-1] == {
+        "month": "2026-11",
+        "revenue_won": 10_000,
+        "deals_won": 1,
+        "deals_lost": 1,
+    }
 
 
 def test_funnel_counts_a_stage_or_later_and_leaves_lost_out(known):
@@ -59,7 +71,12 @@ def test_stages_lists_the_open_stages(known):
     client, _ = known
     stages = get(client, "/api/dashboard")["stages"]
     assert [s["stage"] for s in stages] == ["New", "Qualified", "Proposal", "Negotiation"]
-    assert stages[2] == {"stage": "Proposal", "count": 1, "value": 50_000, "expected_revenue": 20_000}
+    assert stages[2] == {
+        "stage": "Proposal",
+        "count": 1,
+        "value": 50_000,
+        "expected_revenue": 20_000,
+    }
 
 
 def test_marking_a_deal_won_raises_this_months_figures(known):
@@ -74,8 +91,15 @@ def test_recent_activity_is_the_nine_newest_with_names_and_links(client):
     contact = make_contact(client, name="Dana")
     deal = make_deal(client, name="Fleet")
     for n in range(10):
-        make_activity(client, contact_id=contact["id"], description=f"c{n}", occurred_at=f"2026-11-{10 + n}T09:00:00Z")
-    make_activity(client, deal_id=deal["id"], description="newest", occurred_at="2026-11-21T09:00:00Z")
+        make_activity(
+            client,
+            contact_id=contact["id"],
+            description=f"c{n}",
+            occurred_at=f"2026-11-{10 + n}T09:00:00Z",
+        )
+    make_activity(
+        client, deal_id=deal["id"], description="newest", occurred_at="2026-11-21T09:00:00Z"
+    )
     recent = get(client, "/api/dashboard")["recent_activity"]
     assert len(recent) == 9
     assert recent[0]["description"] == "newest"
@@ -97,7 +121,9 @@ def test_follow_up_groups(client):
     make_activity(client, contact_id=contact["id"], description="today", follow_up_date=day(0))
     make_activity(client, contact_id=contact["id"], description="soon", follow_up_date=day(14))
     make_activity(client, contact_id=contact["id"], description="far", follow_up_date=day(15))
-    done = make_activity(client, contact_id=contact["id"], description="done", follow_up_date=day(-1))
+    done = make_activity(
+        client, contact_id=contact["id"], description="done", follow_up_date=day(-1)
+    )
     client.patch(f"/api/activities/{done['id']}", json={"follow_up_done": True})
     follow_ups = get(client, "/api/dashboard")["follow_ups"]
     assert [f["description"] for f in follow_ups["overdue"]] == ["late"]

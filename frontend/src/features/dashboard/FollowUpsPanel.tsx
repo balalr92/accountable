@@ -15,7 +15,8 @@ const TABS: { group: FollowUpGroup; label: string }[] = [
   { group: 'upcoming', label: 'Upcoming' },
 ]
 
-const linkPath = (item: FollowUp) => `/${item.linked.kind === 'deal' ? 'deals' : 'contacts'}/${item.linked.id}`
+const linkPath = (item: FollowUp) =>
+  `/${item.linked.kind === 'deal' ? 'deals' : 'contacts'}/${item.linked.id}`
 
 /** Follow-ups due in the next 14 days or overdue, with tabs and a tick box (R-14, R-15). */
 export function FollowUpsPanel({ followUps }: { followUps: Dashboard['follow_ups'] }) {
@@ -70,7 +71,11 @@ export function FollowUpsPanel({ followUps }: { followUps: Dashboard['follow_ups
       <div data-testid="follow-ups">
         {items.length === 0 && <p className={styles.empty}>{EMPTY_TEXT[group]}</p>}
         {items.map((item) => (
-          <div key={item.id} className={`${styles.fu} ${ticked.has(item.id) ? styles.fading : ''}`} data-testid="follow-up">
+          <div
+            key={item.id}
+            className={`${styles.fu} ${ticked.has(item.id) ? styles.fading : ''}`}
+            data-testid="follow-up"
+          >
             <input
               type="checkbox"
               className={styles.check}
@@ -81,11 +86,17 @@ export function FollowUpsPanel({ followUps }: { followUps: Dashboard['follow_ups
             <div>
               <div>{item.description}</div>
               <Link to={linkPath(item)} className={styles.meta}>
-                {item.linked.kind === 'deal' ? <CircleDollarSign size={13} aria-hidden="true" /> : <User size={13} aria-hidden="true" />}
+                {item.linked.kind === 'deal' ? (
+                  <CircleDollarSign size={13} aria-hidden="true" />
+                ) : (
+                  <User size={13} aria-hidden="true" />
+                )}
                 {item.linked.name}
               </Link>
             </div>
-            <span className={`${styles.when} ${styles[group]}`}>{timeLabel(group, item.days, item.follow_up_date)}</span>
+            <span className={`${styles.when} ${styles[group]}`}>
+              {timeLabel(group, item.days, item.follow_up_date)}
+            </span>
           </div>
         ))}
       </div>

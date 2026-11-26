@@ -1,0 +1,14 @@
+[extend]
+useDefault = true
+
+# The git-ignored .env holds the real secrets, and the rest is not source
+[allowlist]
+paths = [
+  '''(^|/)\.env($|\.)''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.venv/''',
+  '''(^|/)\.git/''',
+  '''(^|/)data/''',
+  '''(^|/)(coverage|dist|test-results)/''',
+  '''(^|/)(\.ruff_cache|\.pytest_cache|\.playwright-mcp)/''',
+]

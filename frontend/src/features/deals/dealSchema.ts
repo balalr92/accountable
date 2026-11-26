@@ -1,7 +1,10 @@
 import { z } from 'zod'
 import type { DealBody } from '../../api/deals'
+import type { Deal } from '../../api/types'
+import { addDays, today } from '../../lib/dates'
 import { messages } from '../../lib/messages'
-import { STAGE_NAMES, isOpenStage, type Stage } from '../../lib/stages'
+import { STAGE_NAMES, isOpenStage, usualProbability, type Stage } from '../../lib/stages'
+import { optionFor } from '../records/optionFor'
 
 const optionSchema = z.object({ id: z.number(), label: z.string(), hint: z.string().nullish() })
 
@@ -27,7 +30,10 @@ export function makeDealSchema({ originalStage, today }: Context) {
       probability: z
         .string()
         .trim()
-        .refine((text) => text === '' || (/^\d+$/.test(text) && Number(text) <= 100), 'Enter a whole number from 0 to 100'),
+        .refine(
+          (text) => text === '' || (/^\d+$/.test(text) && Number(text) <= 100),
+          'Enter a whole number from 0 to 100',
+        ),
       close_date: z.string().min(1, messages.required),
     })
     .superRefine((values, context) => {
@@ -44,6 +50,35 @@ export function makeDealSchema({ originalStage, today }: Context) {
 }
 
 export type DealValues = z.infer<ReturnType<typeof makeDealSchema>>
+
+function newDealDefaults(stage: Stage): DealValues {
+  return {
+    name: '',
+    organization: null,
+    contact: null,
+    stage,
+    value: null,
+    probability: String(usualProbability(stage)),
+    close_date: addDays(today(), 30),
+  }
+}
+
+function existingDealDefaults(deal: Deal): DealValues {
+  return {
+    name: deal.name,
+    organization: optionFor(deal.organization_id, deal.organization_name),
+    contact: optionFor(deal.contact_id, deal.contact_name),
+    stage: deal.stage,
+    value: deal.value,
+    probability: String(deal.probability),
+    close_date: deal.close_date,
+  }
+}
+
+/** What the form starts with: the deal's own values, or a new deal at `stage` (default New). */
+export function dealDefaults(deal: Deal | null, stage: Stage = 'New'): DealValues {
+  return deal ? existingDealDefaults(deal) : newDealDefaults(stage)
+}
 
 export function isReopening(originalStage: Stage | null, stage: Stage): boolean {
   return originalStage !== null && !isOpenStage(originalStage) && isOpenStage(stage)

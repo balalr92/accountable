@@ -23,6 +23,10 @@ function column(stage: Stage, cards: Card[]): Column {
   }
 }
 
+function withoutCards(column: Column) {
+  return Object.fromEntries(Object.entries(column).filter(([key]) => key !== 'cards'))
+}
+
 function boardOf(columns: Column[]): Board {
   return { columns, board: boardTotals(columns) }
 }
@@ -39,19 +43,35 @@ const find = (b: Board, stage: Stage) => b.columns.find((c) => c.stage === stage
 
 describe('neighbours', () => {
   const ids = [10, 11, 12]
-  it('has nothing above at the top', () => expect(neighbours(ids, 0)).toEqual({ after_id: null, before_id: 11 }))
-  it('has both in the middle', () => expect(neighbours(ids, 1)).toEqual({ after_id: 10, before_id: 12 }))
-  it('has nothing below at the bottom', () => expect(neighbours(ids, 2)).toEqual({ after_id: 11, before_id: null }))
-  it('has neither in an empty column', () => expect(neighbours([99], 0)).toEqual({ after_id: null, before_id: null }))
+  it('has nothing above at the top', () =>
+    expect(neighbours(ids, 0)).toEqual({ after_id: null, before_id: 11 }))
+  it('has both in the middle', () =>
+    expect(neighbours(ids, 1)).toEqual({ after_id: 10, before_id: 12 }))
+  it('has nothing below at the bottom', () =>
+    expect(neighbours(ids, 2)).toEqual({ after_id: 11, before_id: null }))
+  it('has neither in an empty column', () =>
+    expect(neighbours([99], 0)).toEqual({ after_id: null, before_id: null }))
 })
 
 describe('applyMove', () => {
   it('moves a card between open columns and updates both columns and the board', () => {
     const moved = applyMove(board, 2, 'Negotiation', 0)
-    expect(find(moved, 'Proposal')).toMatchObject({ count: 1, total_value: 20_000, expected_revenue: 8_000 })
-    expect(find(moved, 'Negotiation')).toMatchObject({ count: 2, total_value: 80_000, expected_revenue: 18_000 + 30_000 })
+    expect(find(moved, 'Proposal')).toMatchObject({
+      count: 1,
+      total_value: 20_000,
+      expected_revenue: 8_000,
+    })
+    expect(find(moved, 'Negotiation')).toMatchObject({
+      count: 2,
+      total_value: 80_000,
+      expected_revenue: 18_000 + 30_000,
+    })
     expect(find(moved, 'Negotiation').cards.map((c) => c.id)).toEqual([2, 4])
-    expect(moved.board).toEqual({ count: 4, total_value: 110_000, expected_revenue: 1_000 + 8_000 + 48_000 })
+    expect(moved.board).toEqual({
+      count: 4,
+      total_value: 110_000,
+      expected_revenue: 1_000 + 8_000 + 48_000,
+    })
   })
 
   it('takes the new stage usual probability', () => {
@@ -63,7 +83,11 @@ describe('applyMove', () => {
     const moved = applyMove(board, 4, 'Won', 0)
     expect(find(moved, 'Won')).toMatchObject({ count: 2, total_value: 70_000 })
     expect(find(moved, 'Won').cards.map((c) => c.id)).toEqual([4, 5])
-    expect(moved.board).toEqual({ count: 3, total_value: 80_000, expected_revenue: 1_000 + 20_000 + 8_000 })
+    expect(moved.board).toEqual({
+      count: 3,
+      total_value: 80_000,
+      expected_revenue: 1_000 + 20_000 + 8_000,
+    })
   })
 
   it('reopens a Won card into an open column with its new close date', () => {
@@ -79,9 +103,7 @@ describe('applyMove', () => {
   it('reordering inside a column changes the order and leaves every total alone', () => {
     const moved = applyMove(board, 3, 'Proposal', 0)
     expect(find(moved, 'Proposal').cards.map((c) => c.id)).toEqual([3, 2])
-    expect(moved.columns.map(({ cards: _cards, ...totals }) => totals)).toEqual(
-      board.columns.map(({ cards: _cards, ...totals }) => totals),
-    )
+    expect(moved.columns.map(withoutCards)).toEqual(board.columns.map(withoutCards))
     expect(moved.board).toEqual(board.board)
   })
 

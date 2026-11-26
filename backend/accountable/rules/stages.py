@@ -33,6 +33,12 @@ class StageResult:
     stage_changed: bool
 
 
+def _require[T](value: T | None) -> T:
+    """Narrow a value the caller's contract guarantees (see apply_stage_change)."""
+    assert value is not None
+    return value
+
+
 def is_open(stage: str) -> bool:
     return stage in OPEN_STAGES
 
@@ -69,19 +75,20 @@ def apply_stage_change(
     """Work out the probability and close date a save should store.
 
     `probability` and `close_date` are what the client sent (None when absent).
-    `old_*` are None for a deal being created.
+    `old_*` are None for a deal being created. A new deal needs a close date, and an
+    existing deal has its old probability and close date.
     """
     if old_stage is None:
         chosen = usual_probability(new_stage) if probability is None else probability
-        return StageResult(chosen, _cap_at_today(new_stage, close_date, today), False)
+        return StageResult(chosen, _cap_at_today(new_stage, _require(close_date), today), False)
 
     if new_stage == old_stage:
-        chosen = old_probability if probability is None else probability
-        return StageResult(chosen, close_date or old_close_date, False)
+        chosen = _require(old_probability) if probability is None else probability
+        return StageResult(chosen, _require(close_date or old_close_date), False)
 
     chosen = usual_probability(new_stage) if probability is None else probability
     if not is_open(old_stage) and is_open(new_stage):
         effective = _check_reopen(close_date, today)
     else:
-        effective = _cap_at_today(new_stage, close_date or old_close_date, today)
+        effective = _cap_at_today(new_stage, _require(close_date or old_close_date), today)
     return StageResult(chosen, effective, True)

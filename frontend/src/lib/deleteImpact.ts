@@ -18,7 +18,8 @@ function organization(impact: Record<string, number>): string {
 
 function contact(impact: Record<string, number>): string {
   const sentences = []
-  if (impact.activities) sentences.push(`Its ${plural(impact.activities, 'activity', 'activities')} will be deleted.`)
+  if (impact.activities)
+    sentences.push(`Its ${plural(impact.activities, 'activity', 'activities')} will be deleted.`)
   if (impact.deals) {
     const subject = impact.deals === 1 ? 'Its 1 deal' : `Its ${impact.deals} deals`
     sentences.push(`${subject} will be kept, with no main contact.`)

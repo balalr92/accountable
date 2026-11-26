@@ -38,7 +38,9 @@ export function ContactsPage() {
         onEdit={setEditing}
         onDelete={requestDelete}
       />
-      {editing !== undefined && <ContactForm contact={editing} onClose={() => setEditing(undefined)} />}
+      {editing !== undefined && (
+        <ContactForm contact={editing} onClose={() => setEditing(undefined)} />
+      )}
       {dialog}
     </>
   )

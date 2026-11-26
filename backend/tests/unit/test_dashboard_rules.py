@@ -35,10 +35,23 @@ def test_empty_months_are_zeros():
 
 
 def test_funnel_is_cumulative_and_leaves_lost_out():
-    values = {"New": 100, "Qualified": 200, "Proposal": 300, "Negotiation": 400, "Won": 500, "Lost": 900}
+    values = {
+        "New": 100,
+        "Qualified": 200,
+        "Proposal": 300,
+        "Negotiation": 400,
+        "Won": 500,
+        "Lost": 900,
+    }
     counts = {"New": 1, "Qualified": 1, "Proposal": 1, "Negotiation": 1, "Won": 1, "Lost": 9}
     result = funnel(values, counts)
-    assert [row["stage"] for row in result] == ["New", "Qualified", "Proposal", "Negotiation", "Won"]
+    assert [row["stage"] for row in result] == [
+        "New",
+        "Qualified",
+        "Proposal",
+        "Negotiation",
+        "Won",
+    ]
     assert [row["value"] for row in result] == [1500, 1400, 1200, 900, 500]
     assert [row["deals"] for row in result] == [5, 4, 3, 2, 1]
 

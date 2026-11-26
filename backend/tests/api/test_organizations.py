@@ -71,11 +71,22 @@ def test_delete_impact_counts(client):
     for _ in range(2):
         make_contact(client, organization_id=org["id"])
     make_deal(client, org["id"])
-    assert get(client, f"/api/organizations/{org['id']}/delete-impact") == {"contacts": 2, "deals": 1}
+    assert get(client, f"/api/organizations/{org['id']}/delete-impact") == {
+        "contacts": 2,
+        "deals": 1,
+    }
 
 
 def test_duplicate_name_check_ignores_case_and_honours_exclude_id(client):
     org = make_org(client, name="Northwind Logistics")
     found = get(client, "/api/organizations/duplicates", name="northwind LOGISTICS")
     assert [d["id"] for d in found] == [org["id"]]
-    assert get(client, "/api/organizations/duplicates", name="northwind logistics", exclude_id=org["id"]) == []
+    assert (
+        get(
+            client,
+            "/api/organizations/duplicates",
+            name="northwind logistics",
+            exclude_id=org["id"],
+        )
+        == []
+    )

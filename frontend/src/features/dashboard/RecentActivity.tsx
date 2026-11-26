@@ -21,13 +21,20 @@ export function RecentActivity({ items }: { items: Dashboard['recent_activity'] 
       <div className={styles.recent} data-testid="recent-activity">
         {items.map((item) => (
           <div key={item.id} className={styles.act} data-testid="recent-item">
-            <span className={`${styles.actIcon} ${item.type === 'stage_change' ? styles.stage : ''}`} aria-hidden="true">
+            <span
+              className={`${styles.actIcon} ${item.type === 'stage_change' ? styles.stage : ''}`}
+              aria-hidden="true"
+            >
               {ICONS[item.type]}
             </span>
             <div>
               <div>{item.description}</div>
               <div className={styles.meta}>
-                <Link to={`/${item.linked.kind === 'deal' ? 'deals' : 'contacts'}/${item.linked.id}`}>{item.linked.name}</Link>
+                <Link
+                  to={`/${item.linked.kind === 'deal' ? 'deals' : 'contacts'}/${item.linked.id}`}
+                >
+                  {item.linked.name}
+                </Link>
                 <span>. {relativeTime(item.occurred_at)}</span>
               </div>
             </div>

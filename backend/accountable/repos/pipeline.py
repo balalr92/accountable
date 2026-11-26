@@ -1,6 +1,7 @@
 """The board query and the move transaction (R-09, R-19, R-21, R-28)."""
 
 from datetime import date
+from typing import Any
 
 from sqlalchemy import Connection, func, select, update
 
@@ -40,7 +41,10 @@ def stage_totals(conn: Connection) -> list[dict]:
 
 def board_totals(columns: list[dict]) -> dict:
     open_columns = [c for c in columns if c["stage"] in OPEN_STAGES]
-    return {key: sum(c[key] for c in open_columns) for key in ("count", "total_value", "expected_revenue")}
+    return {
+        key: sum(c[key] for c in open_columns)
+        for key in ("count", "total_value", "expected_revenue")
+    }
 
 
 def _cards(conn: Connection, stage: str, today: date, limit: int | None) -> list[dict]:
@@ -60,7 +64,9 @@ def board(conn: Connection, today: date) -> dict:
     columns = stage_totals(conn)
     for column in columns:
         closed = column["stage"] not in OPEN_STAGES
-        column["cards"] = _cards(conn, column["stage"], today, CLOSED_CARD_LIMIT if closed else None)
+        column["cards"] = _cards(
+            conn, column["stage"], today, CLOSED_CARD_LIMIT if closed else None
+        )
     return {"columns": columns, "board": board_totals(columns)}
 
 
@@ -73,7 +79,9 @@ def _column_positions(conn: Connection, stage: str, exclude_id: int) -> list[tup
     return [(row[0], row[1]) for row in conn.execute(query)]
 
 
-def _neighbour(conn: Connection, card_id: int | None, stage: str, deal_id: int, field: str) -> float | None:
+def _neighbour(
+    conn: Connection, card_id: int | None, stage: str, deal_id: int, field: str
+) -> float | None:
     if card_id is None:
         return None
     card = get_raw(conn, deals, card_id)
@@ -98,9 +106,9 @@ def _drop_position(
     above = _neighbour(conn, request.after_id, stage, deal_id, "after_id")
     below = _neighbour(conn, request.before_id, stage, deal_id, "before_id")
     column = _column_positions(conn, stage, deal_id)
-    if above is None:
+    if above is None and below is not None:
         above = max((p for _, p in column if p < below), default=None)
-    if below is None:
+    elif below is None and above is not None:
         below = min((p for _, p in column if p > above), default=None)
     return position_between(above, below), above, below
 
@@ -115,7 +123,7 @@ def move(conn: Connection, deal_id: int, request: MoveRequest, today: date) -> d
     current = get_raw(conn, deals, deal_id)
     if current is None:
         return None
-    values = {}
+    values: dict[str, Any] = {}
     if request.stage != current["stage"]:
         result = apply_stage_change(
             current["stage"],
@@ -126,11 +134,14 @@ def move(conn: Connection, deal_id: int, request: MoveRequest, today: date) -> d
             request.close_date,
             today,
         )
-        values.update(stage=request.stage, probability=result.probability, close_date=result.close_date)
+        values.update(
+            stage=request.stage, probability=result.probability, close_date=result.close_date
+        )
         activities_repo.add_stage_change(conn, deal_id, current["stage"], request.stage)
-    values["position"], above, below = _drop_position(conn, request, deal_id)
+    position, above, below = _drop_position(conn, request, deal_id)
+    values["position"] = position
     conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
-    if _too_close(values["position"], above, below):
+    if _too_close(position, above, below):
         _renumber_column(conn, request.stage)
     columns = stage_totals(conn)
     return {

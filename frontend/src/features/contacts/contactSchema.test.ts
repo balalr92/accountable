@@ -17,11 +17,15 @@ function errorFields(values: object): string[] {
 
 describe('contactSchema', () => {
   it('accepts a name, status and an email', () => expect(errorFields(valid)).toEqual([]))
-  it('accepts a phone instead of an email', () => expect(errorFields({ ...valid, email: '', phone: '+1 415 555 0134' })).toEqual([]))
-  it('needs an email or a phone', () => expect(errorFields({ ...valid, email: '' })).toEqual(['email']))
+  it('accepts a phone instead of an email', () =>
+    expect(errorFields({ ...valid, email: '', phone: '+1 415 555 0134' })).toEqual([]))
+  it('needs an email or a phone', () =>
+    expect(errorFields({ ...valid, email: '' })).toEqual(['email']))
   it('needs a name', () => expect(errorFields({ ...valid, name: ' ' })).toEqual(['name']))
-  it('rejects a bad email', () => expect(errorFields({ ...valid, email: 'not-an-email' })).toEqual(['email']))
-  it('rejects an unknown status', () => expect(errorFields({ ...valid, status: 'friend' })).toEqual(['status']))
+  it('rejects a bad email', () =>
+    expect(errorFields({ ...valid, email: 'not-an-email' })).toEqual(['email']))
+  it('rejects an unknown status', () =>
+    expect(errorFields({ ...valid, status: 'friend' })).toEqual(['status']))
   it('sends the organization id and nulls for empty fields', () => {
     expect(toContactBody({ ...valid, organization: { id: 4, label: 'Northwind' } })).toEqual({
       name: 'Dana',

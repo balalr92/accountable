@@ -11,7 +11,11 @@ import form from '../../components/form.module.css'
 import { messages } from '../../lib/messages'
 import { showSaveError } from '../records/formErrors'
 import { useDuplicateCheck } from '../records/useDuplicateCheck'
-import { organizationSchema, toOrganizationBody, type OrganizationValues } from './organizationSchema'
+import {
+  organizationSchema,
+  toOrganizationBody,
+  type OrganizationValues,
+} from './organizationSchema'
 
 interface Props {
   organization: Organization | null
@@ -53,7 +57,11 @@ export function OrganizationForm({ organization, onClose }: Props) {
 
   const nameField = register('name')
   return (
-    <SidePanel title={organization ? 'Edit organization' : 'New organization'} dirty={isDirty} onClose={onClose}>
+    <SidePanel
+      title={organization ? 'Edit organization' : 'New organization'}
+      dirty={isDirty}
+      onClose={onClose}
+    >
       <form className={form.form} onSubmit={handleSubmit(save)} noValidate>
         <div className={form.field}>
           <label className={form.label} htmlFor="org-name">
@@ -62,7 +70,6 @@ export function OrganizationForm({ organization, onClose }: Props) {
           <input
             id="org-name"
             className={form.control}
-            autoFocus
             aria-invalid={!!errors.name}
             {...nameField}
             onBlur={(event) => {
@@ -71,7 +78,11 @@ export function OrganizationForm({ organization, onClose }: Props) {
             }}
           />
           <FieldError message={errors.name?.message} />
-          <DuplicateWarning message={messages.duplicateName} duplicates={duplicates} basePath="/organizations" />
+          <DuplicateWarning
+            message={messages.duplicateName}
+            duplicates={duplicates}
+            basePath="/organizations"
+          />
         </div>
         <div className={form.field}>
           <label className={form.label} htmlFor="org-industry">
@@ -84,7 +95,12 @@ export function OrganizationForm({ organization, onClose }: Props) {
           <label className={form.label} htmlFor="org-website">
             Website
           </label>
-          <input id="org-website" className={form.control} placeholder="acme.com" {...register('website')} />
+          <input
+            id="org-website"
+            className={form.control}
+            placeholder="acme.com"
+            {...register('website')}
+          />
           <FieldError message={errors.website?.message} />
         </div>
         <div className={form.field}>

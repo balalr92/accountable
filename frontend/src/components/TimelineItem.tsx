@@ -4,10 +4,12 @@ import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useDeleteActivity, useUpdateActivity } from '../api/activities'
 import type { Activity } from '../api/types'
-import { formatDate, formatDateTime, today } from '../lib/dates'
+import { formatDateTime } from '../lib/dates'
 import { messages } from '../lib/messages'
+import { ActivityEditor } from './ActivityEditor'
 import { Button } from './Button'
 import { ConfirmDialog } from './ConfirmDialog'
+import { FollowUpLine } from './FollowUpLine'
 import styles from './TimelineItem.module.css'
 
 const ICONS: Record<Activity['type'], ReactNode> = {
@@ -16,7 +18,12 @@ const ICONS: Record<Activity['type'], ReactNode> = {
   email: <Mail size={14} />,
   stage_change: <ArrowRight size={14} />,
 }
-const LABELS: Record<Activity['type'], string> = { note: 'Note', call: 'Call', email: 'Email', stage_change: 'Stage change' }
+const LABELS: Record<Activity['type'], string> = {
+  note: 'Note',
+  call: 'Call',
+  email: 'Email',
+  stage_change: 'Stage change',
+}
 
 interface Props {
   activity: Activity
@@ -26,18 +33,17 @@ interface Props {
 
 export function TimelineItem({ activity, showDealLink }: Props) {
   const [editing, setEditing] = useState(false)
-  const [text, setText] = useState(activity.description)
-  const [followUp, setFollowUp] = useState(activity.follow_up_date ?? '')
   const [asking, setAsking] = useState(false)
   const update = useUpdateActivity()
   const remove = useDeleteActivity()
   const stage = activity.type === 'stage_change'
-  const overdue = !!activity.follow_up_date && !activity.follow_up_done && activity.follow_up_date < today()
 
-  async function saveEdit() {
-    if (!text.trim()) return
+  async function saveEdit(description: string, followUpDate: string) {
     try {
-      await update.mutateAsync({ id: activity.id, body: { description: text, follow_up_date: followUp || null } })
+      await update.mutateAsync({
+        id: activity.id,
+        body: { description, follow_up_date: followUpDate || null },
+      })
       toast.success(messages.saved('Activity'))
       setEditing(false)
     } catch {
@@ -92,35 +98,20 @@ export function TimelineItem({ activity, showDealLink }: Props) {
           )}
         </div>
         {editing ? (
-          <div className={styles.edit}>
-            <textarea aria-label="Description" value={text} rows={3} onChange={(event) => setText(event.target.value)} />
-            <label className={styles.followLabel}>
-              Follow up
-              <input type="date" value={followUp} onChange={(event) => setFollowUp(event.target.value)} />
-            </label>
-            <div className={styles.editActions}>
-              <Button onClick={() => setEditing(false)}>Cancel</Button>
-              <Button variant="primary" onClick={saveEdit} disabled={!text.trim()}>
-                Save
-              </Button>
-            </div>
-          </div>
+          <ActivityEditor
+            activity={activity}
+            onSave={saveEdit}
+            onCancel={() => setEditing(false)}
+          />
         ) : (
           <p className={stage ? styles.stageText : undefined}>{activity.description}</p>
         )}
         {activity.follow_up_date && !editing && (
-          <label className={`${styles.follow} ${overdue ? styles.overdue : ''}`}>
-            <input
-              type="checkbox"
-              checked={activity.follow_up_done}
-              onChange={(event) => tick(event.target.checked)}
-              aria-label="Follow-up done"
-            />
-            <span>
-              Follow up <span className="num">{formatDate(activity.follow_up_date)}</span>
-              {activity.follow_up_done ? ' (done)' : overdue ? ' (overdue)' : ''}
-            </span>
-          </label>
+          <FollowUpLine
+            followUpDate={activity.follow_up_date}
+            done={activity.follow_up_done}
+            onToggle={tick}
+          />
         )}
       </div>
       {asking && (

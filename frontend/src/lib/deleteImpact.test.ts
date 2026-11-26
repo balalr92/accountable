@@ -27,7 +27,9 @@ describe('deleteImpactSentence', () => {
     expect(deleteImpactSentence('contact', { activities: 0, deals: 1 })).toBe(
       'Its 1 deal will be kept, with no main contact.',
     )
-    expect(deleteImpactSentence('contact', { activities: 0, deals: 0 })).toBe('Nothing else is linked to it.')
+    expect(deleteImpactSentence('contact', { activities: 0, deals: 0 })).toBe(
+      'Nothing else is linked to it.',
+    )
   })
   it('deal deletes its activities including stage changes', () => {
     expect(deleteImpactSentence('deal', { activities: 3 })).toBe(

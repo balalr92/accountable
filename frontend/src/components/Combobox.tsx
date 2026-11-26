@@ -30,7 +30,17 @@ export function mergeOptions(pinned: Option[], found: Option[], text: string): O
   return [...first, ...found.filter((option) => !taken.has(option.id))]
 }
 
-export function Combobox({ value, onChange, search, queryKey, placeholder, pinned = [], pinnedLabel, invalid, id }: Props) {
+export function Combobox({
+  value,
+  onChange,
+  search,
+  queryKey,
+  placeholder,
+  pinned = [],
+  pinnedLabel,
+  invalid,
+  id,
+}: Props) {
   const [text, setText] = useState('')
   const [debounced, setDebounced] = useState('')
   const [open, setOpen] = useState(false)
@@ -105,7 +115,12 @@ export function Combobox({ value, onChange, search, queryKey, placeholder, pinne
       />
       {value && !text ? <span className={styles.selected}>{value.label}</span> : null}
       {value ? (
-        <button type="button" className={styles.icon} aria-label="Clear" onClick={() => choose(null)}>
+        <button
+          type="button"
+          className={styles.icon}
+          aria-label="Clear"
+          onClick={() => choose(null)}
+        >
           <X size={14} />
         </button>
       ) : (
@@ -119,15 +134,21 @@ export function Combobox({ value, onChange, search, queryKey, placeholder, pinne
               role="option"
               aria-selected={option.id === value?.id}
               className={index === active ? styles.active : undefined}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => choose(option)}
+              onMouseDown={(event) => {
+                event.preventDefault() // keep the focus in the input
+                choose(option)
+              }}
             >
               <span>{option.label}</span>
-              {pinnedLabel && pinnedIds.has(option.id) ? <span className={styles.tag}>{pinnedLabel}</span> : null}
+              {pinnedLabel && pinnedIds.has(option.id) ? (
+                <span className={styles.tag}>{pinnedLabel}</span>
+              ) : null}
               {option.hint && <span className={styles.hint}>{option.hint}</span>}
             </li>
           ))}
-          {options.length === 0 && <li className={styles.none}>{results.isFetching ? 'Searching...' : 'No matches'}</li>}
+          {options.length === 0 && (
+            <li className={styles.none}>{results.isFetching ? 'Searching...' : 'No matches'}</li>
+          )}
         </ul>
       )}
     </div>

@@ -33,7 +33,17 @@ interface Props<T extends { id: number }> {
 }
 
 export function DataTable<T extends { id: number }>(props: Props<T>) {
-  const { columns, rows, loading, pageSize, sort, order, sortable, rightAligned = [], search } = props
+  const {
+    columns,
+    rows,
+    loading,
+    pageSize,
+    sort,
+    order,
+    sortable,
+    rightAligned = [],
+    search,
+  } = props
   const table = useTable({ features, columns, data: rows ?? EMPTY })
   const right = new Set(rightAligned)
   const columnCount = columns.length + 1
@@ -55,9 +65,14 @@ export function DataTable<T extends { id: number }>(props: Props<T>) {
                     aria-sort={active ? (order === 'asc' ? 'ascending' : 'descending') : undefined}
                   >
                     {canSort ? (
-                      <button type="button" className={styles.sortButton} onClick={() => props.onSort(id)}>
+                      <button
+                        type="button"
+                        className={styles.sortButton}
+                        onClick={() => props.onSort(id)}
+                      >
                         <table.FlexRender header={header} />
-                        {active && (order === 'asc' ? <ArrowUp size={13} /> : <ArrowDown size={13} />)}
+                        {active &&
+                          (order === 'asc' ? <ArrowUp size={13} /> : <ArrowDown size={13} />)}
                       </button>
                     ) : (
                       <table.FlexRender header={header} />
@@ -82,16 +97,27 @@ export function DataTable<T extends { id: number }>(props: Props<T>) {
                 onClick={() => props.onOpen(row.original)}
               >
                 {row.getAllCells().map((cell) => (
-                  <td key={cell.id} className={right.has(cell.column.id) ? styles.right : undefined}>
+                  <td
+                    key={cell.id}
+                    className={right.has(cell.column.id) ? styles.right : undefined}
+                  >
                     <table.FlexRender cell={cell} />
                   </td>
                 ))}
                 <td className={styles.actionsCell} onClick={(event) => event.stopPropagation()}>
                   <span className={styles.actions}>
-                    <Button variant="ghost" aria-label={`Edit ${props.noun}`} onClick={() => props.onEdit(row.original)}>
+                    <Button
+                      variant="ghost"
+                      aria-label={`Edit ${props.noun}`}
+                      onClick={() => props.onEdit(row.original)}
+                    >
                       <Pencil size={15} />
                     </Button>
-                    <Button variant="ghost" aria-label={`Delete ${props.noun}`} onClick={() => props.onDelete(row.original)}>
+                    <Button
+                      variant="ghost"
+                      aria-label={`Delete ${props.noun}`}
+                      onClick={() => props.onDelete(row.original)}
+                    >
                       <Trash2 size={15} />
                     </Button>
                   </span>
@@ -105,11 +131,7 @@ export function DataTable<T extends { id: number }>(props: Props<T>) {
         <EmptyState
           message={noResults(search, props.nounPlural)}
           action={
-            search ? (
-              <Button onClick={props.onClearSearch}>Clear search</Button>
-            ) : (
-              props.emptyAction
-            )
+            search ? <Button onClick={props.onClearSearch}>Clear search</Button> : props.emptyAction
           }
         />
       )}
