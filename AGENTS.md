@@ -10,6 +10,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
 - `docs/REVIEW.md`: the review policy
+- `docs/IMPROVE.md`: follow it at Deploy, after the review fixes and before the merge
 
 Update `docs/STATUS.md` when you finish a piece of work, and update `docs/spec.md` whenever a change alters what the product does
 
