@@ -16,7 +16,7 @@ export default defineConfig({
   retries: 0,
   timeout: 45_000,
   expect: { timeout: 8_000 },
-  reporter: [['list']],
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never', outputFolder: join(root, 'playwright-report') }]] : [['list']],
   outputDir: join(root, 'test-results'),
   use: {
     baseURL: `http://localhost:${WEB_PORT}`,
