@@ -23,7 +23,7 @@ test('drag a card to another column: stage, probability, totals, timeline and De
     expected: await stat(page, 'expected-revenue'),
   }
 
-  await dragTo(page, card(page, deal.id), column(page, 'Negotiation'), { x: 0.5, y: 0.95 })
+  await dragTo(page, card(page, deal.id), column(page, 'Negotiation'), { x: 0.5, y: 0.5 })
 
   // counts, column totals and board stats change at once (R-25)
   await expect(page.getByTestId('count-Proposal')).toHaveText(String(before.proposal.count - 1))
@@ -123,7 +123,7 @@ test('a failed move puts the card back and says so (flow 4)', async ({ page, req
   const before = { proposal: await count(page, 'Proposal'), negotiation: await count(page, 'Negotiation') }
   await page.route('**/api/deals/*/move*', (route) => route.fulfill({ status: 500, json: { detail: 'nope' } }))
 
-  await dragTo(page, card(page, deal.id), column(page, 'Negotiation'), { x: 0.5, y: 0.95 })
+  await dragTo(page, card(page, deal.id), column(page, 'Negotiation'), { x: 0.5, y: 0.5 })
   await expect(page.getByText("Couldn't move the deal. Try again.")).toBeVisible()
   await expect(column(page, 'Proposal').getByTestId(`card-${deal.id}`)).toBeVisible()
   expect(await count(page, 'Proposal')).toBe(before.proposal)
