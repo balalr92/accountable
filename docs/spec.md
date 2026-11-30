@@ -1,6 +1,6 @@
 # Spec: Accountable
 
-This spec describes Accountable as it stands today: what it does, the rules it follows, and how it is built and tested. It is the first document to read, and it is kept up to date as the product changes. The stack is in `docs/TECH_STACK.md`. Each change to the product has its own folder, `docs/changes/<branch name>/`, with its intent and plan. The first, `docs/changes/mvp/`, built everything described here.
+This spec describes Accountable as it stands today: what it does, the rules it follows, and how it is built and tested. It is the first document to read, and it is kept up to date as the product changes. The stack is in `docs/TECH_STACK.md`. Each change to the product has its own folder, `docs/changes/<branch name>/`, with its intent and plan. The first, `docs/changes/mvp/`, built most of what's described here, and `docs/changes/dark-mode/` added dark mode.
 
 Requirements have IDs (R-xx) so tests and status notes can refer to them.
 
@@ -14,7 +14,7 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 ### What Accountable is
 
-A business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for one person, running on their own computer, like a private Salesforce that does the everyday CRM essentials really well. It should feel sharp, modern and professional. It follows Accountable's brand guidelines (the `brand` skill), which take priority over general design guidance, in light mode, for a laptop or desktop screen.
+A business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for one person, running on their own computer, like a private Salesforce that does the everyday CRM essentials really well. It should feel sharp, modern and professional. It follows Accountable's brand guidelines (the `brand` skill), which take priority over general design guidance, in light mode or dark mode (4.12), for a laptop or desktop screen.
 
 The user is one salesperson at a small B2B services or software firm, using it every day in place of their spreadsheets. Everyday usability comes first.
 
@@ -38,14 +38,14 @@ Every table has search, sortable columns, a way to add a record, and edit and de
 ### Operating rules
 
 - It runs locally with one documented command that works on Mac, Linux and Windows, and needs no internet connection to use.
-- Every change is kept: it's there after a browser refresh and every time the app starts.
+- Every change is kept: it's there after a browser refresh and every time the app starts. The choice of light or dark mode is kept by the browser (R-31).
 - One documented command resets the data to the sample data (3.6).
 - It stays fast with thousands of records in each table, so searching, sorting and paging happen on the server.
 - Realistic sample data comes with it, so every screen looks alive on first start (3.6).
 
 ### Not in the product yet
 
-Sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data. Several people sharing the data, a record of who did what, and access from other computers are not built either.
+Sign-in, user accounts or several users; following the device's own dark mode setting; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data. Several people sharing the data, a record of who did what, and access from other computers are not built either.
 
 ---
 
@@ -274,11 +274,11 @@ A won deal counts in the month of its close date.
 
 ### 4.1 Brand tokens
 
-These come from the brand skill and are CSS custom properties in `frontend/src/styles/tokens.css`. Light mode only.
+These come from the brand skill and are CSS custom properties in `frontend/src/styles/tokens.css`, the one place in the app where colors are defined. `:root` holds light mode, the default. Dark mode redefines the tokens that change under `:root[data-theme='dark']` (4.12). Components, charts and the stage constants use the tokens through `var(--...)` and never write a color of their own.
 
 ```css
 :root {
-  /* brand */
+  /* brand: the same in both modes */
   --sea-green: #06D6A0;
   --marigold:  #FFC145;
   --coral:     #F78C6B;
@@ -291,52 +291,95 @@ These come from the brand skill and are CSS custom properties in `frontend/src/s
   --sea-green-ink: #047A5C;
   --marigold-ink:  #8A5D00;
   --coral-ink:     #B4502F;
+  --raspberry-ink: #C42350;
+  --raspberry-tint: #FDE6EC;  /* behind form errors */
 
   /* surfaces */
-  --page:   #F0F4F5;
-  --panel:  #FFFFFF;
-  --ink:    var(--midnight);
-  --ink-2:  #3C6170;  /* secondary text */
-  --ink-3:  #6E8A94;  /* hints, axis labels */
-  --line:   #E3EAEC;  /* table row dividers, never panel outlines */
+  --page:    #F0F4F5;
+  --panel:   #FFFFFF;
+  --field:   #FFFFFF;  /* inputs, comboboxes, the pager menu */
+  --control: #FFFFFF;  /* secondary buttons */
+  --ink:     var(--midnight);
+  --ink-2:   #3C6170;  /* secondary text */
+  --ink-3:   #6E8A94;  /* hints, axis labels */
+  --line:    #E3EAEC;  /* table row dividers, grid lines, ring tracks; never panel outlines */
+  --warn-tint: #FFFAF0;  /* a field marked for attention (R-28) */
 
+  /* selected things: the current tab, chosen chips and toggles, stage-change icons */
+  --selected:    var(--midnight);
+  --on-selected: #FFFFFF;
+  --on-fill:     #FFFFFF;  /* white text on Cerulean, Raspberry and Midnight fills */
+
+  --scrim: rgba(7,59,76,.32);  /* behind side panels and dialogs */
   --radius-panel: 14px;
   --radius-control: 8px;
   --shadow-panel: 0 1px 2px rgba(7,59,76,.06), 0 4px 16px rgba(7,59,76,.05);
   --shadow-lift:  0 8px 24px rgba(7,59,76,.16);
 }
+
+:root[data-theme='dark'] {
+  color-scheme: dark;  /* scrollbars, date pickers and other native controls follow */
+
+  /* lighter versions of the bright colors, to read on dark surfaces */
+  --sea-green-ink: #5CF0C6;
+  --marigold-ink:  #FFD37A;
+  --coral-ink:     #FFB59E;
+  --raspberry-ink: #FF9FB4;
+  --raspberry-tint: #3A1220;
+
+  --page:    #04232E;
+  --panel:   #000000;
+  --field:   #0B2A34;
+  --control: #123F4F;
+  --ink:     var(--sea-mist);
+  --ink-2:   #9FB5BC;
+  --ink-3:   #86A0A9;
+  --line:    #16343E;
+  --warn-tint: #3D2E10;
+
+  --selected:    var(--sea-mist);
+  --on-selected: var(--midnight);
+
+  --scrim: rgba(0,0,0,.6);
+  --shadow-panel: 0 1px 2px rgba(0,0,0,.5);
+  --shadow-lift:  0 8px 24px rgba(0,0,0,.7);
+}
 ```
+
+A few single-purpose tokens sit beside these in `tokens.css`: the stage colors (4.2), the revenue panel's colors (below), and the faint Sea Green wash behind a drop spot and the chart hover band, each with a light and a dark value.
 
 - **Fonts**: Instrument Sans for headings and body, JetBrains Mono for every number, amount, date and id (tabular figures), and Instrument Serif only for the dashboard greeting line. They're bundled with the app (Fontsource packages, `font-display: swap`), so they work with no internet.
 - **Type scale**: 28/600 for page titles, 18/600 for panel titles, 14/400 for body and table text, 12/500 uppercase with 0.04em tracking for column headings and KPI labels, and 32/500 JetBrains Mono for KPI figures.
-- **Panels**: white, `--radius-panel`, `--shadow-panel` and no border. Never a coloured edge on one side, and never a rule across the top of the page.
-- **Buttons**: primary is Sea Green with Midnight text, secondary is white with Midnight text, and danger is Raspberry with white text. All are 36px high.
+- **Panels**: `--panel` (white in light mode, black in dark mode), `--radius-panel`, `--shadow-panel` and no border. Never a coloured edge on one side, and never a rule across the top of the page.
+- **Buttons**: primary is Sea Green with Midnight text, secondary is `--control` with `--ink` text, and danger is Raspberry with `--on-fill` text. All are 36px high and look the same in both modes apart from the secondary button.
 - **Gradients**: none, except a soft Sea Green fill under the revenue line on the dashboard.
-- **The one dark panel**: the dashboard's revenue panel (4.9) is Midnight with Sea Mist text (`#8FB0BA` for secondary text) and white figures. Its inner tiles are `rgba(255,255,255,.06)`, and its chart grid lines are `rgba(205,216,219,.12)`. It's the only dark surface in the app. Everything else stays light mode.
+- **The revenue panel**: the dashboard's revenue panel (4.9) is Midnight with Sea Mist text (`#8FB0BA` for secondary text) and white figures. Its inner tiles are `rgba(255,255,255,.06)`, and its chart grid lines are `rgba(205,216,219,.12)`. It looks the same in both modes. In light mode it's the only dark surface in the app. In dark mode it stands out as the one Midnight surface among black panels.
 
-The approved look is `docs/mockups/final-dashboard.html` and `docs/mockups/final-pipeline.html`, with screenshots `final-dashboard.png` and `final-pipeline.png` beside them. They're the visual reference for the build. The other mockups in that folder (A, B and C) are the options they were chosen from.
+The approved look for light mode is `docs/mockups/final-dashboard.html` and `docs/mockups/final-pipeline.html`, with screenshots `final-dashboard.png` and `final-pipeline.png` beside them. For dark mode it's `docs/mockups/dark-dashboard.html` and `docs/mockups/dark-pipeline.html`, with their screenshots. They're the visual reference for the build. The other mockups in that folder (A, B and C) are the options the light look was chosen from.
 
 ### 4.2 Stage colors
 
-Won and Lost are fixed by meaning. The four open stages use the rest of the palette in brand order:
+Won and Lost are fixed by meaning. The four open stages use the rest of the palette in brand order. Each stage has three tokens in `tokens.css`: its color, the text on it, and a tint for the initials square on pipeline cards (4.8).
 
-| Stage       | Color                    | Text on it |
-|-------------|--------------------------|------------|
-| New         | Cerulean `#118AB2`       | white      |
-| Qualified   | Marigold `#FFC145`       | Midnight   |
-| Proposal    | Coral `#F78C6B`          | Midnight   |
-| Negotiation | Midnight `#073B4C`       | white      |
-| Won         | Sea Green `#06D6A0`      | Midnight   |
-| Lost        | Sea Mist `#CDD8DB`       | Midnight   |
+| Stage       | Color                    | Text on it | Tint, light | Tint, dark |
+|-------------|--------------------------|------------|-------------|------------|
+| New         | Cerulean `#118AB2`       | white      | `#D3ECF4`   | `#0E3A48`  |
+| Qualified   | Marigold `#FFC145`       | Midnight   | `#FFEFC9`   | `#3D2E10`  |
+| Proposal    | Coral `#F78C6B`          | Midnight   | `#FDE3DA`   | `#3E2219`  |
+| Negotiation | Midnight `#073B4C`; in dark mode light Midnight `#7FB3C4` | white; in dark mode Midnight | `#CFDDE2` | `#1C3A44` |
+| Won         | Sea Green `#06D6A0`      | Midnight   | `#CDF5EA`   | `#0B3B2E`  |
+| Lost        | Sea Mist `#CDD8DB`       | Midnight   | `#E8EEF0`   | `#1E2A2E`  |
 
-Raspberry is kept for alerts: late deals, overdue follow-ups, the delete button and form errors. Contact statuses use pills: lead is Cerulean, qualified is Marigold and customer is Sea Green.
+Negotiation is the only stage whose color changes with the mode, because Midnight can't be seen on a dark page. Initials on a dark tint are in `--ink`.
+
+Raspberry is kept for alerts: late deals, overdue follow-ups, the delete button and form errors. Contact statuses use pills: lead is Cerulean, qualified is Marigold and customer is Sea Green, the same in both modes.
 
 ### 4.3 Layout
 
 ```
 +--------------------------------------------------------------------------+
 | (o) Accountable  [Dashboard] Pipeline  Deals  Contacts  Organizations    |
-|                                               [Search........] [+ New]   |
+|                                          [Search........] [+ New] (moon) |
 +--------------------------------------------------------------------------+
 
   Page title
@@ -345,7 +388,7 @@ Raspberry is kept for alerts: late deals, overdue follow-ups, the delete button 
   +--------------------------------------------------------------------+
 ```
 
-- A white top bar, a rounded panel 16px from the top of the window, holds everything. On the left is the brand mark (a small circle in Sea Green, Marigold and Coral) with the wordmark "Accountable" in Instrument Sans 700. Next come the five sections as tabs with lucide-react line icons. On the right are the search box (on a `--page` background) and the "New deal" button. Typing in the search box shows a popover with up to 5 matches each from organizations, contacts and deals, and choosing one, or pressing Enter on it, opens that record. It's the only search box on every screen, the pipeline included. The current tab is a Midnight pill with white text.
+- A top bar, a rounded `--panel` 16px from the top of the window, holds everything. On the left is the brand mark (a small circle in Sea Green, Marigold and Coral) with the wordmark "Accountable" in Instrument Sans 700. Next come the five sections as tabs with lucide-react line icons. On the right are the search box (on a `--page` background), the "New deal" button and the mode toggle (R-30). Typing in the search box shows a popover with up to 5 matches each from organizations, contacts and deals, and choosing one, or pressing Enter on it, opens that record. It's the only search box on every screen, the pipeline included. The current tab is a `--selected` pill with `--on-selected` text: Midnight with white text in light mode, Sea Mist with Midnight text in dark mode.
 - The top bar is the same on every screen. There's no sidebar.
 - Content goes up to 1440px wide with 32px padding, designed for screens 1280px and wider. Below 1180px the tab labels hide and only their icons show, with the names as tooltips.
 - **R-23** Each record has its own URL (`/contacts/42`), and so does each list's search, sort, page and filter (`/deals?q=acme&sort=value&order=desc&page=2`). Refreshing or going back keeps where you were.
@@ -389,8 +432,9 @@ Columns:
 - Organization and contact are picked with searchable comboboxes that ask the server as you type, so they work with thousands of records. On the deal form, the contact list shows people at the chosen organization first.
 - Changing the stage on the deal form fills in that stage's usual probability. The probability field then reads "Usual for Proposal: 40%" under it, and the user can overwrite it (R-02).
 - Value is typed as a number and shown with a `$` prefix and thousands separators.
+- Side panels, dialogs, popovers and the combobox menus use `--panel`, `--field` and `--ink`, over a `--scrim`, so they follow the mode.
 - Contact email and organization name show the duplicate warning from R-27 under the field, in `--ink-2` with a Marigold dot. It's a warning, not an error, so it doesn't stop the save.
-- Saving shows a toast at the bottom right, such as "Deal saved", and closes the panel.
+- Saving shows a toast at the bottom right, such as "Deal saved", and closes the panel. Toasts follow the mode.
 
 ### 4.6 Delete confirmation
 
@@ -431,12 +475,12 @@ The counts come from `delete-impact` (R-13). The delete button is Raspberry and 
 - **Organization**: header with website and industry, then panels for its contacts and its deals with open value and expected revenue. No timeline, since activities belong to contacts and deals.
 - **Contact**: header with status pill, organization link, email (mailto) and phone, then the timeline, the log form and the deals where they're the main contact.
 - **Deal**: header with stage pill, value, probability, expected revenue and close date (Raspberry with "Late" when late), and links to the organization and main contact, then the timeline and the log form.
-- **Timeline**: newest first. Each entry has an icon for its type (note, call, email, and an arrow for a stage change), the date and time, and the description. A follow-up date with a done checkbox shows below, in Raspberry when overdue. Stage-change entries are in muted text with no edit or delete. Other entries can be edited in place and deleted. On a contact's page, entries from their deals carry a small link with the deal's name.
+- **Timeline**: newest first. Each entry has an icon for its type (note, call, email, and an arrow for a stage change, on a `--selected` circle), the date and time, and the description. A follow-up date with a done checkbox shows below, in Raspberry when overdue. Stage-change entries are in muted text with no edit or delete. Other entries can be edited in place and deleted. On a contact's page, entries from their deals carry a small link with the deal's name.
 - **R-24** Logging an activity adds it to the top of the timeline straight away and refreshes the dashboard data.
 
 ### 4.8 Pipeline
 
-Reference: `docs/mockups/final-pipeline.png`.
+Reference: `docs/mockups/final-pipeline.png`, and `docs/mockups/dark-pipeline.png` for dark mode.
 
 ```
 Pipeline          [OPEN PIPELINE $1,240,000] [EXPECTED $431,400] [OPEN DEALS 22]
@@ -455,10 +499,10 @@ Pipeline          [OPEN PIPELINE $1,240,000] [EXPECTED $431,400] [OPEN DEALS 22]
 ```
 
 - Uses dnd-kit, with one sortable list per column and cards that can move between lists. Mouse, touch and keyboard (space to pick up, arrows to move, space to drop) all work, and screen readers hear "Moved Fleet tracking to Negotiation, position 2 of 5".
-- **Board layout**: the four open stages are equal columns, at least 240px each, and the board scrolls sideways only if they don't fit. Won and Lost are stacked in one narrower column (210px) on the right. Each column is a white panel. It grows with its cards up to the bottom of the window, then scrolls on its own, and its header stays put.
-- **Board header**: the page title, then three small white stat chips for open pipeline value, expected revenue and the number of open deals, then search and "New deal" on the right.
+- **Board layout**: the four open stages are equal columns, at least 240px each, and the board scrolls sideways only if they don't fit. Won and Lost are stacked in one narrower column (210px) on the right. Each column is a panel. It grows with its cards up to the bottom of the window, then scrolls on its own, and its header stays put.
+- **Board header**: the page title, then three small `--panel` stat chips for open pipeline value, expected revenue and the number of open deals, then search and "New deal" on the right.
 - **Open column header**: a dot in the stage colour (4.2), the stage name in 15/700, and a count in a grey pill. Below them is a ring chart, 40px across, that shows the column's expected revenue as a share of its value, in the stage colour on a `--line` track. Beside the ring are the column's total value and "Expected $21k".
-- **Open stage card**: sits on `--page` inside the white column, with a 32px rounded square holding the organization's initials on a pale tint of the stage colour (`#D3ECF4` New, `#FFEFC9` Qualified, `#FDE3DA` Proposal, `#CFDDE2` Negotiation). Next to it are the deal name (two lines at most), the organization, and a row with the value in JetBrains Mono and the close date. A late card has a Raspberry "Late" tag and Raspberry date, with no coloured edge. A deal with no organization shows "-" in the square and "No organization".
+- **Open stage card**: sits on `--page` inside its column, with a 32px rounded square holding the organization's initials on the stage's tint (4.2): pale in light mode, deep in dark mode. Next to it are the deal name (two lines at most), the organization, and a row with the value in JetBrains Mono and the close date. A late card has a Raspberry "Late" tag and Raspberry date, with no coloured edge. A deal with no organization shows "-" in the square and "No organization".
 - **Won and Lost panels**: each has a dot, name, count, total value ("Won in total") and a small "+ Add" button. Under that, the cards are compact rows (name and short value) of the first 50 deals in the column (R-21), and the panel scrolls within half the window's height. A "View all 22 in Deals" link sits at the bottom. Both panels take drops. A card dropped on one goes to the top of its list.
 - While dragged, a card lifts with `--shadow-lift`, and the drop spot shows as a dashed Sea Green placeholder. A compact Won or Lost row turns into a full card while it's being dragged.
 - **R-25** On drop, the card, the column totals and the board totals update straight away. The server call (3.4) then confirms them. If the call fails, the card goes back to where it was and a toast says "Couldn't move the deal. Try again."
@@ -468,7 +512,7 @@ Pipeline          [OPEN PIPELINE $1,240,000] [EXPECTED $431,400] [OPEN DEALS 22]
 
 ### 4.9 Dashboard
 
-Reference: `docs/mockups/final-dashboard.png`.
+Reference: `docs/mockups/final-dashboard.png`, and `docs/mockups/dark-dashboard.png` for dark mode.
 
 ```
 Good afternoon.
@@ -499,14 +543,14 @@ Dashboard                                               Saturday, 21 Nov 2026
 ```
 
 - **Heading**: the greeting in Instrument Serif at 22px in `--ink-2`, changing with the time of day and with no exclamation mark. Under it is the page title "Dashboard", and today's date sits on the right.
-- **Revenue panel**: the dark panel from 4.1, full width with an 18px radius. The left part (about 60%) has "Revenue won", "Last 12 months", the 12-month total in 40px JetBrains Mono, and a badge such as "$186k in Nov, 77% vs Oct" with an arrow. The badge is Sea Green on a translucent Sea Green fill when revenue is up, and Raspberry when it's down. Below that is a Recharts area/line chart in Sea Green with a soft fill, months on the x axis, short dollar labels on the y axis, and the latest value labelled at the last point. Hovering shows the month, revenue and deals won.
+- **Revenue panel**: the Midnight panel from 4.1, the same in both modes, full width with an 18px radius. The left part (about 60%) has "Revenue won", "Last 12 months", the 12-month total in 40px JetBrains Mono, and a badge such as "$186k in Nov, 77% vs Oct" with an arrow. The badge is Sea Green on a translucent Sea Green fill when revenue is up, and Raspberry when it's down. Below that is a Recharts area/line chart in Sea Green with a soft fill, months on the x axis, short dollar labels on the y axis, and the latest value labelled at the last point. Hovering shows the month, revenue and deals won.
 - **Headline tiles**: four tiles in a 2 x 2 grid inside the right part of the dark panel. They are open pipeline (with the number of open deals), expected revenue ("Value x probability"), deals won this month, and win rate over 90 days, which has a thin Sea Green progress bar.
-- **Middle row**: three white panels side by side.
-  - **Pipeline funnel**: an SVG funnel of stacked trapezoids, one per stage from New to Won, in the stage colours (4.2). Each one's top edge is as wide as its stage's value compared with New, and its bottom edge as wide as the next stage's, so the shape narrows smoothly. Won, the last, is a rectangle. To the right of each piece are the stage name (13/600) and its value, plus the share kept from the stage above ("$1.81M . 85%"). Hovering a piece shows the value and the number of deals, and clicking it opens the Deals list filtered to that stage. The figures come from `funnel` in 3.5.
-  - **Won and lost**: grouped bars for the last 12 months, Sea Green for won and Sea Mist for lost, with one-letter month labels and a legend.
+- **Middle row**: three panels side by side.
+  - **Pipeline funnel**: an SVG funnel of stacked trapezoids, one per stage from New to Won, in the stage colours (4.2). Each one's top edge is as wide as its stage's value compared with New, and its bottom edge as wide as the next stage's, so the shape narrows smoothly. Won, the last, is a rectangle. To the right of each piece are the stage name (13/600, `--ink`) and its value (`--ink-2`), plus the share kept from the stage above ("$1.81M . 85%"). Hovering a piece shows the value and the number of deals, and clicking it opens the Deals list filtered to that stage. The figures come from `funnel` in 3.5.
+  - **Won and lost**: grouped bars for the last 12 months, Sea Green for won and Sea Mist for lost, with one-letter month labels and a legend. In dark mode the lost bars are a muted slate, `#4A6670`, so they don't outshine the won bars on black.
   - **Follow-ups**: a small tab switch at the top right shows Overdue, Today and Upcoming with their counts. It opens on Overdue when there are any, then Today, then Upcoming. Each item has a round checkbox, the description, the linked record with its icon, and the time on the right: Raspberry "3 days" under Overdue, Marigold-ink "Today", or the date. Ticking an item fades it out (R-15). An empty tab says "Nothing overdue", "Nothing due today" or "No follow-ups due in the next 14 days".
-- **Recent activity**: a full-width white panel with the 9 newest entries in three columns. Each has a round icon (Midnight with a white arrow for stage changes, grey for notes, calls and emails), the description, and the linked record with relative time ("2h ago", "Yesterday").
-- Charts follow the `dataviz` skill: no 3D, no pie charts, light grid lines in `--line`, and axis text in `--ink-3`.
+- **Recent activity**: a full-width panel with the 9 newest entries in three columns. Each has a round icon (`--selected` with an `--on-selected` arrow for stage changes, grey for notes, calls and emails), the description, and the linked record with relative time ("2h ago", "Yesterday").
+- Charts follow the `dataviz` skill: no 3D, no pie charts, light grid lines in `--line`, and axis text in `--ink-3`. Chart colors come from the tokens, so the charts and their tooltips follow the mode.
 - **R-26** The dashboard asks for its data again whenever a deal, activity or follow-up changes elsewhere in the app (TanStack Query invalidation), so marking a deal won or adding a follow-up shows up on it when you come back.
 
 ### 4.10 Tone
@@ -517,9 +561,16 @@ Dashboard                                               Saturday, 21 Nov 2026
 
 ### 4.11 Accessibility
 
-- Text meets WCAG AA contrast. That's why the `-ink` colors exist.
-- Every control can be used by keyboard, with a visible focus ring (2px Cerulean).
+- Text meets WCAG AA contrast in both modes. That's why the `-ink` colors exist, with a darker set for light mode and a lighter set for dark mode.
+- Every control can be used by keyboard, with a visible focus ring (2px Cerulean) in both modes.
 - Status, stage and late tags carry text, so they don't rely on colour alone.
+
+### 4.12 Light and dark mode
+
+- **R-30** Every page has a mode toggle: a 36px icon button (lucide-react) at the far right of the top bar, after "New deal". It shows a moon in light mode and a sun in dark mode, and its label and tooltip read "Switch to dark mode" or "Switch to light mode". Clicking it switches the whole app straight away, with no reload. Anything open at the time, such as a side panel, dialog, popover or toast, switches too.
+- **R-31** Light mode is the default. The choice is saved in the browser's localStorage under `accountable-theme`, as `light` or `dark`, and nothing is sent to the server. A small inline script in `index.html` reads it and sets `data-theme` on `<html>` before the first paint, so a dark page never flashes light on load. If the value is missing, can't be read or is anything else, the app uses light mode. The device's own dark mode setting is ignored. A different browser, or one with its data cleared, starts in light mode.
+- **R-32** Light mode looks exactly as it did before dark mode was added, apart from the toggle.
+- Switching mode only changes the `data-theme` attribute. Every color comes from the tokens (4.1), so pages, panels, tables, forms, dialogs, toasts, charts and the pipeline board all follow it with no colour rules of their own.
 
 ---
 
@@ -531,9 +582,10 @@ frontend/src/
   components/   Panel, Button, Pill, DataTable, SidePanel, ConfirmDialog, Timeline, ...
   features/
     dashboard/  organizations/  contacts/  deals/  pipeline/  activities/
-  lib/          money and date formatting, stage constants
-  styles/       tokens.css, base.css
+  lib/          money and date formatting, stage constants, reading and saving the mode
+  styles/       tokens.css (both modes), base.css
   App.tsx, main.tsx, routes.tsx
+frontend/index.html   the inline script that applies the saved mode before the first paint (R-31)
 ```
 
 Libraries: React Router (routes and URL state), TanStack Query (server data and invalidation), TanStack Table, React Hook Form with Zod, dnd-kit, Recharts, lucide-react, and Sonner for toasts. Stage names and probabilities are in one constants module that mirrors the backend's.
@@ -564,7 +616,7 @@ backend/tests/
 | Backend unit   | pytest      | R-01 to R-04, R-06, R-14 rules; required fields (R-16, R-17); position maths (R-19)              |
 | Backend API    | pytest + FastAPI TestClient on a temp DB | deletes (R-10 to R-12), delete impact counts, stage-change entries (R-08, R-09), reopening (R-28), duplicates (R-27), list search/sort/paging (R-20), pipeline totals, dashboard figures against known data, seeding (R-22) |
 | Backend speed  | pytest on a temp DB loaded with the large data set (R-29) | each list (searched, sorted, last page), the pipeline and the dashboard answer in under 300 ms; marked `slow` but still run by `npm test` |
-| Frontend unit  | Vitest + Testing Library | money and date formatting, follow-up grouping, form validation, probability auto-fill   |
+| Frontend unit  | Vitest + Testing Library | money and date formatting, follow-up grouping, form validation, probability auto-fill, reading and saving the mode with its fallback to light (R-31) |
 | End to end     | Playwright Test with installed Chrome | the flows below, with a fresh seeded test database each run                  |
 
 End-to-end flows:
@@ -577,6 +629,7 @@ End-to-end flows:
 6. Log an activity with a follow-up on a contact, see it on the dashboard, tick it done, and see it leave.
 7. Mark a deal won, and see this month's won revenue go up.
 8. No errors in the browser console on any page.
+9. The app opens in light mode. The toggle switches it to dark mode and back, and the choice is kept after a reload (R-30, R-31).
 
 `npm test` runs every layer and fails if any test fails. Passing tests isn't enough on its own: before a change is called done, a person tries every affected screen in a real browser, the way a salesperson would, with no errors in the console.
 
@@ -604,3 +657,10 @@ On 2026-11-24:
 - Fonts are bundled with the app, so it works with no internet (4.1).
 - Won and Lost are ordered by position like every other column, so a dropped card stays at the top. The sample data starts them with the latest close dates first (R-21, 4.8).
 - The top bar search shows up to 5 matches each from organizations, contacts and deals, and is the only search box in the app (4.3).
+
+On 2026-11-29:
+
+- Dark mode, with light mode as the default. The choice is kept in the browser's localStorage, with no backend change, and is applied before the first paint (R-31).
+- The toggle is a sun and moon icon button at the far right of the top bar (R-30).
+- Dark mode uses the brand skill's dark surfaces: a `#04232E` page with black panels and cards (4.1).
+- Dark mockups of the dashboard and pipeline are approved before the build (4.1).
