@@ -14,9 +14,9 @@
 .size select {
   height: 32px;
   padding: 0 8px;
-  border: 1px solid var(--sea-mist);
+  border: 1px solid var(--field-line);
   border-radius: var(--radius-control);
-  background: #fff;
+  background: var(--field);
 }
 .nav {
   display: flex;

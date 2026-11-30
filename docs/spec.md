@@ -333,7 +333,7 @@ These come from the brand skill and are CSS custom properties in `frontend/src/s
   --control: #123F4F;
   --ink:     var(--sea-mist);
   --ink-2:   #9FB5BC;
-  --ink-3:   #86A0A9;
+  --ink-3:   #91AAB2;
   --line:    #16343E;
   --warn-tint: #3D2E10;
 
@@ -562,12 +562,13 @@ Dashboard                                               Saturday, 21 Nov 2026
 ### 4.11 Accessibility
 
 - Text meets WCAG AA contrast in both modes. That's why the `-ink` colors exist, with a darker set for light mode and a lighter set for dark mode.
+- Known exceptions, the same in both modes and not changed by dark mode: white text on Raspberry (3.62:1) and on Cerulean (3.96:1), and light mode's `--ink-3` (3.31:1). A later change can fix them.
 - Every control can be used by keyboard, with a visible focus ring (2px Cerulean) in both modes.
 - Status, stage and late tags carry text, so they don't rely on colour alone.
 
 ### 4.12 Light and dark mode
 
-- **R-30** Every page has a mode toggle: a 36px icon button (lucide-react) at the far right of the top bar, after "New deal". It shows a moon in light mode and a sun in dark mode, and its label and tooltip read "Switch to dark mode" or "Switch to light mode". Clicking it switches the whole app straight away, with no reload. Anything open at the time, such as a side panel, dialog, popover or toast, switches too.
+- **R-30** Every page has a mode toggle: a 36px icon button (lucide-react) at the far right of the top bar, after "New deal". It shows a moon in light mode and a sun in dark mode, and its label and tooltip read "Switch to dark mode" or "Switch to light mode". Clicking it switches the whole app straight away, with no reload. Anything open at the time, such as a toast or the search popover, switches too. Side panels and dialogs are modal, so the toggle can't be reached while they are open.
 - **R-31** Light mode is the default. The choice is saved in the browser's localStorage under `accountable-theme`, as `light` or `dark`, and nothing is sent to the server. A small inline script in `index.html` reads it and sets `data-theme` on `<html>` before the first paint, so a dark page never flashes light on load. If the value is missing, can't be read or is anything else, the app uses light mode. The device's own dark mode setting is ignored. A different browser, or one with its data cleared, starts in light mode.
 - **R-32** Light mode looks exactly as it did before dark mode was added, apart from the toggle.
 - Switching mode only changes the `data-theme` attribute. Every color comes from the tokens (4.1), so pages, panels, tables, forms, dialogs, toasts, charts and the pipeline board all follow it with no colour rules of their own.

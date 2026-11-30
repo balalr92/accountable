@@ -26,9 +26,9 @@ export function StagePill({ stage }: { stage: string }) {
 }
 
 const STATUS_COLORS: Record<Status, [string, string]> = {
-  lead: ['#118AB2', '#FFFFFF'],
-  qualified: ['#FFC145', '#073B4C'],
-  customer: ['#06D6A0', '#073B4C'],
+  lead: ['var(--status-lead)', 'var(--status-lead-ink)'],
+  qualified: ['var(--status-qualified)', 'var(--status-qualified-ink)'],
+  customer: ['var(--status-customer)', 'var(--status-customer-ink)'],
 }
 
 export function StatusPill({ status }: { status: Status }) {

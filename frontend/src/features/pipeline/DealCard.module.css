@@ -17,7 +17,7 @@
   height: 32px;
   border-radius: 9px;
   font: 700 11px var(--sans);
-  color: var(--midnight);
+  color: var(--ink);
 }
 .body {
   min-width: 0;

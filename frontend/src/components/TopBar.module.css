@@ -40,8 +40,8 @@
 }
 .active,
 .active:hover {
-  background: var(--midnight);
-  color: #fff;
+  background: var(--selected);
+  color: var(--on-selected);
 }
 .right {
   display: flex;
@@ -75,8 +75,8 @@
     z-index: 30;
     padding: 4px 8px;
     border-radius: 6px;
-    background: var(--midnight);
-    color: #fff;
+    background: var(--selected);
+    color: var(--on-selected);
     font-size: 12px;
     white-space: nowrap;
   }

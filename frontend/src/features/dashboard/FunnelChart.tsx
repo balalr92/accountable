@@ -44,10 +44,10 @@ export function FunnelChart({ rows }: { rows: Dashboard['funnel'] }) {
               }
             >
               <path d={slicePath(slice, MAX, CX, y, ROW)} fill={info.color} />
-              <text x="240" y={y + 19} fontSize="13" fontWeight="600" fill="#073B4C">
+              <text x="240" y={y + 19} fontSize="13" fontWeight="600" fill="var(--ink)">
                 {slice.stage}
               </text>
-              <text x="240" y={y + 36} fontSize="11" fill="#3C6170">
+              <text x="240" y={y + 36} fontSize="11" fill="var(--ink-2)">
                 {formatMoneyShort(slice.value)}
                 {slice.kept !== null ? ` . ${slice.kept}%` : ''}
               </text>

@@ -20,7 +20,7 @@ function Ring({ share, color }: { share: number; color: string }) {
       role="img"
       aria-label={`${Math.round(share * 100)}% expected`}
     >
-      <circle cx="20" cy="20" r={radius} fill="none" stroke="#E3EAEC" strokeWidth="5" />
+      <circle cx="20" cy="20" r={radius} fill="none" stroke="var(--line)" strokeWidth="5" />
       <circle
         cx="20"
         cy="20"

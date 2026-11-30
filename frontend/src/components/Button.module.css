@@ -19,13 +19,13 @@
   color: var(--midnight);
 }
 .secondary {
-  background: var(--panel);
-  color: var(--midnight);
+  background: var(--control);
+  color: var(--ink);
   box-shadow: var(--shadow-panel);
 }
 .danger {
   background: var(--raspberry);
-  color: #fff;
+  color: var(--on-fill);
 }
 .ghost {
   background: transparent;

@@ -1,4 +1,4 @@
-/* Brand tokens from docs/spec.md 4.1. Light mode only. */
+/* Brand tokens from docs/spec.md 4.1. Light mode, and dark mode under data-theme='dark'. */
 :root {
   --sea-green: #06d6a0;
   --marigold: #ffc145;
@@ -16,10 +16,68 @@
 
   --page: #f0f4f5;
   --panel: #ffffff;
+  --field: #ffffff;
+  --field-line: var(--sea-mist);
+  --control: #ffffff;
   --ink: var(--midnight);
   --ink-2: #3c6170;
   --ink-3: #6e8a94;
   --line: #e3eaec;
+  --warn-tint: #fffaf0;
+
+  --selected: var(--midnight);
+  --on-selected: #ffffff;
+  --on-fill: #ffffff;
+
+  --scrim: rgba(7, 59, 76, 0.32);
+  --scrim-strong: rgba(7, 59, 76, 0.4);
+  --drop-wash: rgba(6, 214, 160, 0.05);
+  --drop-wash-card: rgba(6, 214, 160, 0.06);
+  --hover-wash: rgba(7, 59, 76, 0.05);
+  --lost-bar: #cdd8db;
+
+  --stage-new: #118ab2;
+  --stage-new-ink: #ffffff;
+  --stage-new-tint: #d3ecf4;
+  --stage-qualified: #ffc145;
+  --stage-qualified-ink: #073b4c;
+  --stage-qualified-tint: #ffefc9;
+  --stage-proposal: #f78c6b;
+  --stage-proposal-ink: #073b4c;
+  --stage-proposal-tint: #fde3da;
+  --stage-negotiation: #073b4c;
+  --stage-negotiation-ink: #ffffff;
+  --stage-negotiation-tint: #cfdde2;
+  --stage-won: #06d6a0;
+  --stage-won-ink: #073b4c;
+  --stage-won-tint: #cdf5ea;
+  --stage-lost: #cdd8db;
+  --stage-lost-ink: #073b4c;
+  --stage-lost-tint: #e8eef0;
+
+  --status-lead: #118ab2;
+  --status-lead-ink: #ffffff;
+  --status-qualified: #ffc145;
+  --status-qualified-ink: #073b4c;
+  --status-customer: #06d6a0;
+  --status-customer-ink: #073b4c;
+
+  /* the revenue panel looks the same in both modes */
+  --rev-muted: #8fb0ba;
+  --rev-strong: #ffffff;
+  --rev-up-bg: rgba(6, 214, 160, 0.16);
+  --rev-up-ink: #5cf0c6;
+  --rev-down-bg: rgba(239, 71, 111, 0.2);
+  --rev-down-ink: #ff9fb4;
+  --rev-tile: rgba(255, 255, 255, 0.06);
+  --rev-meter: rgba(255, 255, 255, 0.1);
+  --rev-grid: rgba(205, 216, 219, 0.12);
+  --rev-cursor: rgba(205, 216, 219, 0.4);
+
+  /* Sonner's own light toast colours */
+  --toast-bg: #ffffff;
+  --toast-border: hsl(0, 0%, 93%);
+  --toast-ink: hsl(0, 0%, 9%);
 
   --radius-panel: 14px;
   --radius-control: 8px;
@@ -29,4 +87,50 @@
   --sans: 'Instrument Sans', system-ui, sans-serif;
   --serif: 'Instrument Serif', Georgia, serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --sea-green-ink: #5cf0c6;
+  --marigold-ink: #ffd37a;
+  --coral-ink: #ffb59e;
+  --raspberry-ink: #ff9fb4;
+  --raspberry-tint: #3a1220;
+
+  --page: #04232e;
+  --panel: #000000;
+  --field: #0b2a34;
+  --field-line: #2b4f5b;
+  --control: #123f4f;
+  --ink: var(--sea-mist);
+  --ink-2: #9fb5bc;
+  --ink-3: #91aab2;
+  --line: #16343e;
+  --warn-tint: #3d2e10;
+
+  --selected: var(--sea-mist);
+  --on-selected: var(--midnight);
+
+  --scrim: rgba(0, 0, 0, 0.6);
+  --scrim-strong: rgba(0, 0, 0, 0.7);
+  --drop-wash: rgba(6, 214, 160, 0.1);
+  --drop-wash-card: rgba(6, 214, 160, 0.1);
+  --hover-wash: rgba(205, 216, 219, 0.06);
+  --lost-bar: #4a6670;
+  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-lift: 0 8px 24px rgba(0, 0, 0, 0.7);
+
+  --stage-new-tint: #0e3a48;
+  --stage-qualified-tint: #3d2e10;
+  --stage-proposal-tint: #3e2219;
+  --stage-negotiation: #7fb3c4;
+  --stage-negotiation-ink: var(--midnight);
+  --stage-negotiation-tint: #1c3a44;
+  --stage-won-tint: #0b3b2e;
+  --stage-lost-tint: #1e2a2e;
+
+  --toast-bg: var(--panel);
+  --toast-border: var(--line);
+  --toast-ink: var(--ink);
 }

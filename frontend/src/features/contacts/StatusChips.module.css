@@ -12,6 +12,6 @@
   font-weight: 600;
 }
 .on {
-  background: var(--midnight);
-  color: #fff;
+  background: var(--selected);
+  color: var(--on-selected);
 }

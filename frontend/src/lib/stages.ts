@@ -1,4 +1,4 @@
-/** Stage names, usual probabilities and colours. Mirrors backend rules/stages.py. */
+/** Stage names, usual probabilities and colours (CSS variables from tokens.css). Mirrors backend rules/stages.py. */
 
 export type Stage = 'New' | 'Qualified' | 'Proposal' | 'Negotiation' | 'Won' | 'Lost'
 
@@ -12,40 +12,54 @@ export interface StageInfo {
 }
 
 export const STAGES: StageInfo[] = [
-  { name: 'New', probability: 10, open: true, color: '#118AB2', text: '#FFFFFF', tint: '#D3ECF4' },
+  {
+    name: 'New',
+    probability: 10,
+    open: true,
+    color: 'var(--stage-new)',
+    text: 'var(--stage-new-ink)',
+    tint: 'var(--stage-new-tint)',
+  },
   {
     name: 'Qualified',
     probability: 20,
     open: true,
-    color: '#FFC145',
-    text: '#073B4C',
-    tint: '#FFEFC9',
+    color: 'var(--stage-qualified)',
+    text: 'var(--stage-qualified-ink)',
+    tint: 'var(--stage-qualified-tint)',
   },
   {
     name: 'Proposal',
     probability: 40,
     open: true,
-    color: '#F78C6B',
-    text: '#073B4C',
-    tint: '#FDE3DA',
+    color: 'var(--stage-proposal)',
+    text: 'var(--stage-proposal-ink)',
+    tint: 'var(--stage-proposal-tint)',
   },
   {
     name: 'Negotiation',
     probability: 60,
     open: true,
-    color: '#073B4C',
-    text: '#FFFFFF',
-    tint: '#CFDDE2',
+    color: 'var(--stage-negotiation)',
+    text: 'var(--stage-negotiation-ink)',
+    tint: 'var(--stage-negotiation-tint)',
   },
   {
     name: 'Won',
     probability: 100,
     open: false,
-    color: '#06D6A0',
-    text: '#073B4C',
-    tint: '#CDF5EA',
+    color: 'var(--stage-won)',
+    text: 'var(--stage-won-ink)',
+    tint: 'var(--stage-won-tint)',
   },
-  { name: 'Lost', probability: 0, open: false, color: '#CDD8DB', text: '#073B4C', tint: '#E8EEF0' },
+  {
+    name: 'Lost',
+    probability: 0,
+    open: false,
+    color: 'var(--stage-lost)',
+    text: 'var(--stage-lost-ink)',
+    tint: 'var(--stage-lost-tint)',
+  },
 ]
 
 export const STAGE_NAMES = STAGES.map((s) => s.name)

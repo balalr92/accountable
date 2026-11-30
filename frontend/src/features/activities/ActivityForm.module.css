@@ -30,6 +30,6 @@
   outline-offset: 2px;
 }
 .on {
-  background: var(--midnight);
-  color: #fff;
+  background: var(--selected);
+  color: var(--on-selected);
 }

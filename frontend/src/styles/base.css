@@ -78,3 +78,10 @@ button {
   font-size: 18px;
   font-weight: 600;
 }
+
+/* Sonner's toasts follow the mode through the toast tokens (spec 4.12). */
+:root [data-sonner-toaster][data-sonner-theme] {
+  --normal-bg: var(--toast-bg);
+  --normal-border: var(--toast-border);
+  --normal-text: var(--toast-ink);
+}

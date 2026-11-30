@@ -48,7 +48,7 @@ export function DashboardPage() {
                   Won
                   <span
                     className={panels.swatch}
-                    style={{ background: 'var(--sea-mist)', marginLeft: 10 }}
+                    style={{ background: 'var(--lost-bar)', marginLeft: 10 }}
                   />
                   Lost
                 </div>

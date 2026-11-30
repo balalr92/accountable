@@ -81,7 +81,7 @@
   border-radius: 10px;
 }
 .over {
-  background: rgba(6, 214, 160, 0.05);
+  background: var(--drop-wash);
 }
 .stack {
   display: flex;

@@ -9,12 +9,12 @@
   color: var(--sea-mist);
 }
 .title {
-  color: #fff;
+  color: var(--rev-strong);
   font-size: 18px;
   font-weight: 600;
 }
 .sub {
-  color: #8fb0ba;
+  color: var(--rev-muted);
   font-size: 13px;
 }
 .total {
@@ -25,7 +25,7 @@
   flex-wrap: wrap;
 }
 .totalNumber {
-  color: #fff;
+  color: var(--rev-strong);
   font-size: 40px;
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -36,14 +36,14 @@
   gap: 4px;
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(6, 214, 160, 0.16);
-  color: #5cf0c6;
+  background: var(--rev-up-bg);
+  color: var(--rev-up-ink);
   font-size: 13px;
   font-weight: 600;
 }
 .down {
-  background: rgba(239, 71, 111, 0.2);
-  color: #ff9fb4;
+  background: var(--rev-down-bg);
+  color: var(--rev-down-ink);
 }
 .tiles {
   display: grid;
@@ -56,19 +56,19 @@
   justify-content: space-between;
   padding: 16px 18px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--rev-tile);
 }
 .tile :global(.label) {
-  color: #8fb0ba;
+  color: var(--rev-muted);
 }
 .figure {
   margin-top: 8px;
-  color: #fff;
+  color: var(--rev-strong);
   font-size: 32px;
   font-weight: 500;
 }
 .note {
-  color: #8fb0ba;
+  color: var(--rev-muted);
   font-size: 12px;
 }
 .meter {
@@ -76,7 +76,7 @@
   margin-top: 10px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--rev-meter);
 }
 .meter i {
   display: block;

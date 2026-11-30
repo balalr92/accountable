@@ -11,6 +11,16 @@ const database = join(tmpdir(), 'accountable-e2e', 'e2e.db')
 export default defineConfig({
   testDir: '.',
   testMatch: '*.spec.ts',
+  snapshotPathTemplate: '{testDir}/{testFileName}-snapshots/{arg}{ext}',
+  // The light-mode baseline reads the fresh seed, so it runs first in its own project, before any test edits data.
+  projects: [
+    { name: 'light-baseline', testMatch: 'light-unchanged.spec.ts' },
+    {
+      name: 'app',
+      testIgnore: 'light-unchanged.spec.ts',
+      dependencies: ['light-baseline'],
+    },
+  ],
   workers: 1,
   fullyParallel: false,
   retries: 0,

@@ -10,6 +10,7 @@ import { NavLink } from 'react-router-dom'
 import { useNewDeal } from '../features/deals/NewDealContext'
 import { Button } from './Button'
 import { GlobalSearch } from './GlobalSearch'
+import { ThemeToggle } from './ThemeToggle'
 import styles from './TopBar.module.css'
 
 const TABS = [
@@ -50,6 +51,7 @@ export function TopBar() {
         <Button variant="primary" icon={<Plus size={16} />} onClick={() => openNewDeal()}>
           New deal
         </Button>
+        <ThemeToggle />
       </div>
     </nav>
   )

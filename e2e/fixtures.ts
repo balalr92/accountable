@@ -41,6 +41,11 @@ export async function openSection(page: Page, name: 'Dashboard' | 'Pipeline' | '
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click()
 }
 
+/** Starts the page in a saved mode, the way a returning visitor would have it (R-31). */
+export async function useTheme(page: Page, theme: 'light' | 'dark') {
+  await page.addInitScript((value) => localStorage.setItem('accountable-theme', value), theme)
+}
+
 /** A number shown as text such as "$48,000" or "$1.2M", read back from its data-value when it has one. */
 export async function figure(locator: Locator): Promise<number> {
   const raw = await locator.getAttribute('data-value')

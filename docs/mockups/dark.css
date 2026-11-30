@@ -1,0 +1,35 @@
+/* Dark mode on top of final.css. Values are from docs/spec.md 4.1 and 4.2. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --sea-green-ink: #5CF0C6;
+  --marigold-ink: #FFD37A;
+  --coral-ink: #FFB59E;
+  --raspberry-ink: #FF9FB4;
+  --raspberry-tint: #3A1220;
+  --page: #04232E;
+  --panel: #000000;
+  --field: #0B2A34;
+  --control: #123F4F;
+  --ink: var(--sea-mist);
+  --ink-2: #9FB5BC;
+  --ink-3: #91AAB2;
+  --line: #16343E;
+  --warn-tint: #3D2E10;
+  --selected: var(--sea-mist);
+  --on-selected: var(--midnight);
+  --scrim: rgba(0, 0, 0, .6);
+  --shadow-panel: 0 1px 2px rgba(0, 0, 0, .5);
+  --shadow-lift: 0 8px 24px rgba(0, 0, 0, .7);
+  --lost-bar: #4A6670;
+  --drop-wash: rgba(6, 214, 160, .1);
+}
+[data-theme="dark"] .tabs a.active { background: var(--selected); color: var(--on-selected); }
+[data-theme="dark"] .btn-secondary { background: var(--control); }
+[data-theme="dark"] .late-tag { background: var(--raspberry-tint); }
+[data-theme="dark"] .tabs-mini span.on { background: var(--control); }
+[data-theme="dark"] .act-icon.stage { background: var(--selected); color: var(--on-selected); }
+[data-theme="dark"] .check { border-color: var(--ink-3); }
+[data-theme="dark"] .placeholder { background: var(--drop-wash); }
+[data-theme="dark"] .deal .av { color: var(--ink); }
+[data-theme="dark"] .funnel-svg text { fill: var(--ink); }
+[data-theme="dark"] .funnel-svg text.axis { fill: var(--ink-2); }

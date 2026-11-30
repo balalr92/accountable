@@ -18,8 +18,8 @@
   color: var(--ink-2);
 }
 .stageIcon {
-  background: var(--midnight);
-  color: #fff;
+  background: var(--selected);
+  color: var(--on-selected);
 }
 .head {
   display: flex;
@@ -80,7 +80,7 @@
 .edit input {
   width: 100%;
   padding: 8px 12px;
-  border: 1px solid var(--sea-mist);
+  border: 1px solid var(--field-line);
   border-radius: var(--radius-control);
 }
 .followLabel {

@@ -39,7 +39,7 @@
   white-space: nowrap;
 }
 .on {
-  background: #fff;
+  background: var(--control);
   color: var(--raspberry-ink);
   box-shadow: var(--shadow-panel);
 }
@@ -63,9 +63,9 @@
   width: 18px;
   height: 18px;
   margin: 1px 0 0;
-  border: 1.5px solid var(--sea-mist);
+  border: 1.5px solid var(--field-line);
   border-radius: 50%;
-  background: #fff;
+  background: var(--field);
   cursor: pointer;
 }
 .check:checked {
@@ -123,6 +123,6 @@ a.meta:hover {
   color: var(--ink-2);
 }
 .stage {
-  background: var(--midnight);
-  color: #fff;
+  background: var(--selected);
+  color: var(--on-selected);
 }
