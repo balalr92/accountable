@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { TEST_DAY } from './testDay'
 
 const root = join(__dirname, '..')
 const API_PORT = 8010
@@ -38,7 +39,7 @@ export default defineConfig({
   webServer: [
     {
       // Resets the test database to the sample data, then starts the API on it, so each run starts fresh.
-      command: `uv run python -m accountable.seed && uv run uvicorn accountable.main:app --host 127.0.0.1 --port ${API_PORT}`,
+      command: `uv run python -m accountable.seed --today ${TEST_DAY} && uv run uvicorn accountable.main:app --host 127.0.0.1 --port ${API_PORT}`,
       cwd: root,
       url: `http://127.0.0.1:${API_PORT}/api/health`,
       env: { ACCOUNTABLE_DB: database },

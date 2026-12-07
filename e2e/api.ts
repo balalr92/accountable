@@ -1,5 +1,6 @@
 import type { APIRequestContext } from '@playwright/test'
 import { unique } from './fixtures'
+import { TEST_MOMENT } from './testDay'
 
 /** Sets records up through the API so each flow starts from a known state (K15). */
 
@@ -8,11 +9,11 @@ export interface Made {
   name: string
 }
 
+/** A day counted from the pinned test day, the same one the browser and the seed use. */
 export function dayFromToday(offset: number): string {
-  const date = new Date()
-  date.setDate(date.getDate() + offset)
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+  const date = new Date(TEST_MOMENT)
+  date.setUTCDate(date.getUTCDate() + offset)
+  return date.toISOString().slice(0, 10)
 }
 
 async function create(request: APIRequestContext, path: string, data: object): Promise<Made> {

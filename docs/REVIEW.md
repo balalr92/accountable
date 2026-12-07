@@ -12,6 +12,10 @@ Make a separate pass over every change for each of these:
 
 - **Meets STANDARDS.md:** the change follows every standard in `docs/STANDARDS.md`.
 
+## Record
+
+Save the findings, with how each was resolved, in `docs/changes/<branch name>/review.md`, so that `docs/IMPROVE.md` can learn from them.
+
 ## Important
 
 An Important finding must be fixed before the change merges. A finding is Important if the change breaks behavior that should work, leaks data or breaks a rule in AGENTS.md.

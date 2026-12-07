@@ -38,8 +38,13 @@ def load(
         _insert(engine, build_large(today, now, sample))
 
 
-def reset(engine: Engine, today: date | None = None, large: bool = False) -> None:
+def reset(
+    engine: Engine,
+    today: date | None = None,
+    large: bool = False,
+    now: datetime | None = None,
+) -> None:
     """Wipe every table and load the sample data again."""
     metadata.drop_all(engine)
     create_tables(engine)
-    load(engine, today, large)
+    load(engine, today, large, now)

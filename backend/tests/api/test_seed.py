@@ -10,6 +10,7 @@ from accountable.db.engine import create_tables, make_engine
 from accountable.db.schema import activities, contacts, deals, organizations
 from accountable.rules.follow_ups import group_follow_up
 from accountable.rules.stages import OPEN_STAGES, is_late
+from accountable.seed.__main__ import main as seed_main
 from accountable.seed.loader import load, reset
 
 
@@ -172,3 +173,10 @@ def test_reset_brings_back_the_sample_data(engine):
         conn.execute(deals.delete())
     reset(engine, today=TODAY)
     assert (count(engine, deals), count(engine, organizations)) == (60, 25)
+
+
+def test_seed_command_pins_the_day_with_today(db_path, monkeypatch, engine):
+    monkeypatch.setenv("ACCOUNTABLE_DB", str(db_path))
+    seed_main(["--today", "2026-11-29"])
+    due_today = [r for r in rows(engine, activities) if str(r["follow_up_date"]) == "2026-11-29"]
+    assert len(due_today) >= 2

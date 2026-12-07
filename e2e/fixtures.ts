@@ -1,9 +1,11 @@
 import { expect, test as base, type Locator, type Page } from '@playwright/test'
+import { TEST_MOMENT } from './testDay'
 
 interface Fixtures {
   /** Patterns of console errors a test expects (for example a request it forces to fail). */
   allowedErrors: RegExp[]
   guard: void
+  dayClock: void
 }
 
 /**
@@ -11,6 +13,14 @@ interface Fixtures {
  */
 export const test = base.extend<Fixtures>({
   allowedErrors: async ({}, use) => use([]),
+  // Starts the browser clock on the test day and lets it tick (a frozen clock never ends useJustDropped's window). The seed is pinned to the same day (playwright.config.ts), so follow-ups stay overdue, due today or upcoming.
+  dayClock: [
+    async ({ page }, use) => {
+      await page.clock.install({ time: TEST_MOMENT })
+      await use()
+    },
+    { auto: true },
+  ],
   guard: [
     async ({ page, allowedErrors }, use) => {
       const errors: string[] = []
