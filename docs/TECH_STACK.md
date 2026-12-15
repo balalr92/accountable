@@ -25,6 +25,8 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 - `npm run seed -- --large` also adds about 5,000 records per table, for checking speed
 - `npm run check` runs the formatting, lint, type, complexity and secret checks, then all the tests, and `npm run check:quick` skips the end-to-end tests
 
+CI is one GitHub Actions job, `.github/workflows/ci.yml`, that runs on every push. It installs gitleaks, Node and uv, then runs `npm run check:quick`. It leaves out the end-to-end tests, which run only on a developer's computer in `npm run check`, so run that before each merge.
+
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
 
 Code checks: Prettier and ESLint (with typescript-eslint, eslint-plugin-react-hooks and eslint-plugin-jsx-a11y) and `tsc` for the frontend; ruff and ty for the backend; gitleaks for secrets. Cyclomatic complexity is capped at 15 per function (ESLint `complexity`, ruff `C901`). Unit test coverage must be at least 80% (`@vitest/coverage-v8` and `pytest-cov`).
