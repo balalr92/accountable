@@ -68,7 +68,13 @@ export function FollowUpsPanel({ followUps }: { followUps: Dashboard['follow_ups
           ))}
         </div>
       </div>
-      <div data-testid="follow-ups">
+      <div
+        className={styles.list}
+        data-testid="follow-ups"
+        role="tabpanel"
+        aria-label={`${group.replace('_', ' ')} follow-ups`}
+        tabIndex={0}
+      >
         {items.length === 0 && <p className={styles.empty}>{EMPTY_TEXT[group]}</p>}
         {items.map((item) => (
           <div

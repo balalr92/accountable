@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 
-const WINDOW_MS = 200
+// The click a drop produces arrives within a few milliseconds; a longer window swallows a real click.
+const WINDOW_MS = 50
 
 /** Tells a click that follows a drop apart from a real click on a card. */
 export function useJustDropped() {

@@ -60,4 +60,12 @@ describe('FollowUpsPanel', () => {
     await user.click(screen.getByRole('checkbox'))
     await waitFor(() => expect(screen.getByRole('checkbox')).not.toBeDisabled())
   })
+
+  it('keeps a long list in one labelled, keyboard-reachable scroll area', () => {
+    const many = Array.from({ length: 13 }, (_, index) => item(index + 1, -2))
+    renderPanel({ ...dashboard.follow_ups, overdue: many })
+    const list = screen.getByRole('tabpanel', { name: 'overdue follow-ups' })
+    expect(list).toHaveAttribute('tabindex', '0')
+    expect(list.querySelectorAll('[data-testid="follow-up"]')).toHaveLength(13)
+  })
 })

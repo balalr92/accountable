@@ -43,6 +43,13 @@
   color: var(--raspberry-ink);
   box-shadow: var(--shadow-panel);
 }
+/* About five rows tall; a longer list scrolls inside the panel so the charts beside it keep their height. */
+.list {
+  max-height: 340px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
 .fu {
   display: grid;
   grid-template-columns: 18px 1fr auto;
